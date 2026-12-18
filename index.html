@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Родовід нашої родини</title>
+<style>
+  :root { --green:#1f4d3f; --ink:#22302b; --muted:#5f6d67; --line:#d8ddd8; --bg:#f7f6f1; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { background:var(--green); color:#fff; padding:56px 24px 44px; }
+  .wrap { max-width:920px; margin:0 auto; }
+  header small { letter-spacing:.12em; text-transform:uppercase; font-family: Arial, sans-serif; font-size:12px; opacity:.85; }
+  header h1 { font-size:44px; margin:10px 0 12px; font-weight:normal; }
+  header p { margin:0; max-width:640px; opacity:.92; font-size:18px; }
+  main { padding:36px 24px 60px; }
+  h2 { font-weight:normal; font-size:26px; margin:0 0 18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:22px; display:flex; flex-direction:column; }
+  .card h3 { margin:0 0 4px; font-size:22px; font-weight:normal; }
+  .card .place { font-family: Arial, sans-serif; font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .card p { margin:0 0 16px; font-size:16px; flex:1; }
+  .status { font-family: Arial, sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+  .ready .status { color:var(--green); font-weight:bold; }
+  .soon { opacity:.75; }
+  .soon .status { color:var(--muted); }
+  .links a { display:inline-block; margin:0 14px 6px 0; color:var(--green); font-family: Arial, sans-serif; font-size:14px; }
+  .note { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:15px; }
+  footer { text-align:center; color:var(--muted); font-family: Arial, sans-serif; font-size:12px; padding:0 24px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <small>Родинне дослідження</small>
+    <h1>Родовід нашої родини</h1>
+    <p>Звідки ми, хто були наші прадіди й прабабусі, де жили й чим займалися. Кожна гілка — окремий розділ з документами, деревом і джерелами.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h2>Гілки роду</h2>
+    <div class="grid">
+      <div class="card ready">
+        <h3>Чекани й Кадуки</h3>
+        <div class="place">Монастирище, Аврамівка, Половинчик · XVIII–XX ст.</div>
+        <p>Лінія бабусі Ніни Семенівни: вісім поколінь Чеканів (вони ж Шуті) від Павла Антоновича, рід Загородніх з Аврамівки та Кадуки з Половинчика.</p>
+        <div class="status">Готово · зріз 18.12.2026</div>
+        <div class="links" style="margin-top:10px">
+          <a href="chekany/">Відкрити розділ</a>
+          <a href="chekany/report.pdf">Звіт PDF</a>
+          <a href="chekany/tree.pdf">Велике дерево</a>
+        </div>
+      </div>
+      <div class="card soon">
+        <h3>Нестеруки</h3>
+        <div class="place">Ворона</div>
+        <p>Лінія дідуся Василя Нестерука.</p>
+        <div class="status">Готується</div>
+      </div>
+      <div class="card soon">
+        <h3>Федоренки</h3>
+        <div class="place">Федюківка</div>
+        <p>Лінія по батькові.</p>
+        <div class="status">Готується</div>
+      </div>
+      <div class="card soon">
+        <h3>Бойки</h3>
+        <div class="place">—</div>
+        <p>Лінія бабусі Зінаїди Бойко.</p>
+        <div class="status">Готується</div>
+      </div>
+    </div>
+    <p class="note">Якщо ви знаєте імена, дати, місця, маєте старі фото чи документи — напишіть Тарасові. Навіть «здається, бабуся казала…» допомагає знайти потрібний запис в архіві.</p>
+  </div>
+</main>
+<footer>Зібрано за допомогою genealogy-kit (rodovid.popovych.dev) · документи з архівів ЦДІАК, ДАКО, ДАЧО, FamilySearch, Wikimedia Commons</footer>
+</body>
+</html>
