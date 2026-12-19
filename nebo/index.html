@@ -29,6 +29,7 @@
   #res div:hover,#res div.on{background:rgba(255,255,255,.08)}
   #res small{color:var(--muted)}
   .dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+  #lgT{display:none}@media (max-width:700px){#lgT{display:flex}}
   #legend{left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 28px)}
   .chip{display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(8px);color:var(--text)}
   .chip.on{border-color:rgba(255,255,255,.55)}
@@ -55,10 +56,14 @@
   #loading{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--gold);font-family:Georgia,serif;font-size:28px;letter-spacing:.04em;transition:opacity 1.6s;pointer-events:none;text-shadow:0 0 30px rgba(255,217,138,.6)}
   #loading small{font-family:"Segoe UI",Arial;font-size:14px;color:var(--muted);letter-spacing:0;text-shadow:none}
   @media (max-width:700px){
-    #q{width:150px}.brand b{font-size:18px}
+    #top{top:8px;left:8px;right:8px;gap:6px}
+    .brand{width:100%;flex-direction:row;align-items:baseline;gap:10px}.brand b{font-size:17px}
+    #search{flex:1}#q{width:100%;padding:7px 12px 7px 30px;font-size:14px}#res{width:100%}
+    .btn .t{display:none}.btn{padding:7px 11px;font-size:16px}
+    #legend .chip:not(#lgT){display:none}#legend.open .chip{display:flex}
+    #hint{bottom:52px;font-size:12px;width:90%}
     #panel{top:auto;bottom:0;height:72%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
     #panel.open{transform:none}
-    .btn{padding:7px 11px;font-size:13px}
     #legend{bottom:10px}
     .chip{padding:4px 9px;font-size:11.5px}
   }
@@ -72,12 +77,12 @@
 <div id="top" class="ui">
   <div class="brand"><b>Зоряне дерево роду</b><a href="../">← на головну</a></div>
   <div id="search"><input id="q" placeholder="Знайти людину…" autocomplete="off"><div id="res"></div></div>
-  <button class="btn" id="bMe">✦ Мій шлях</button>
-  <button class="btn" id="bFact">☄ Випадковий факт</button>
-  <button class="btn" id="bAll">⤢ Усе дерево</button>
+  <button class="btn" id="bMe" title="Мій шлях">✦<span class="t"> Мій шлях</span></button>
+  <button class="btn" id="bFact" title="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
+  <button class="btn" id="bAll" title="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
 <div id="legend" class="ui"></div>
-<div id="hint">Тягніть — обертайте небо · Shift або права кнопка — зсув · коліщатко чи два пальці — наближення · натисніть на зорю</div>
+<div id="hint">Тягніть — зсув · права кнопка або Shift — обертання · коліщатко — наближення · натисніть на зорю</div>
 <aside id="panel" class="ui"><button id="close" aria-label="Закрити">×</button><div id="pc"></div></aside>
 
 <script src="data.js"></script>
@@ -149,7 +154,7 @@ Object.keys(leafGroups).forEach(k => { const ps = k.split("+"), L = leafGroups[k
     p.X = sx + (c - (cols - 1) / 2) * LCOL; p.Y = sy + ROWH * .78 + r * LROW; p.r = 4.6; p.leaf = 1; p.tw = Math.random() * 6.28; }); });
 // ---------- глибина (Z) ----------
 units.forEach(u => { const main = u.m.some(q => P[q].k);
-  u.z = main ? Math.sin(u.g * 1.3) * 40 : Math.sin(u.x * 0.0047 + u.g * 2.3) * 520 + Math.cos(u.x * 0.0021 + u.g) * 220;
+  u.z = main ? Math.sin(u.g * 1.3) * 40 : Math.sin(u.x * 0.0047 + u.g * 2.3) * 380 + Math.cos(u.x * 0.0021 + u.g) * 160;
   u.m.forEach(id => P[id].Z = u.z); });
 Object.keys(leafGroups).forEach(k => { const ps = k.split("+"), base = P[ps[0]].Z;
   leafGroups[k].forEach((id, i) => P[id].Z = base - 90 + Math.sin(i * 2.1 + base) * 70); });
@@ -191,12 +196,14 @@ function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 const SPR = {}; Object.keys(FAMS).forEach(f => SPR[f] = sprite(rgba(FAMS[f].color, .9)));
 
 // ---------- 3D-камера ----------
-const cam = { tx: 0, ty: 0, tz: 0, yaw: -.35, pitch: .16, d: 6000 };
+const cam = { tx: 0, ty: 0, tz: 0, yaw: -.2, pitch: .1, d: 6000 };
+const YAW = [-.6, .6], PITCH = [-.35, .5]; let tiltY = 0, tiltP = 0, tY = 0, tP = 0;
+addEventListener("deviceorientation", e => { if (e.gamma == null) return; tY = Math.max(-1, Math.min(1, e.gamma / 35)) * .22; tP = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 35)) * .12; });
 let sway = 0, lastInput = -10;
-function rot(x, y, z) { const yw = cam.yaw + sway, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+function rot(x, y, z) { const yw = cam.yaw + sway + tiltY, pt = cam.pitch + tiltP, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
   const x1 = x * c - z * s, z1 = x * s + z * c; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; }
 function proj(x, y, z) { const [a, b, c] = rot(x - cam.tx, y - cam.ty, z - cam.tz); const zc = c + cam.d; if (zc < 40) return null; const k = F / zc; return [W / 2 + a * k, H / 2 + b * k, k, zc]; }
-function axes() { const yw = cam.yaw + sway, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+function axes() { const yw = cam.yaw + sway + tiltY, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   return { r: [c, 0, -s], u: [-sp * s, cp, -sp * c] }; }
 function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .72 : 0; }
 function fit(list, instant, yaw, pitch) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, z = 0;
@@ -244,13 +251,13 @@ function drawBg(t) {
 function vis(id) { if (hl && !hl.has(id)) return .12; if (famHl && P[id].f !== famHl) return .14; return 1; }
 function reveal(t, g) { return Math.max(0, Math.min(1, (t - g * REVEAL - .3) / .7)); }
 function fog(zc) { return Math.max(.28, Math.min(1, 1.35 - (zc - cam.d) / 2600)); }
-const LABELS = [], SCR = {};
+const LABELS = [], SCR = {}; let MYLINE = new Set();
 function drawSky(t) {
   cx.clearRect(0, 0, W, H);
   ids.forEach(id => { const p = P[id]; SCR[id] = proj(p.X, p.Y, p.Z); });
   // площини поколінь
   cx.font = "600 12px Segoe UI, Arial"; cx.textAlign = "left";
-  GEN_LABELS.forEach((lab, g) => { const yL = proj(cam.tx, GEN_Y[g], cam.tz);
+  if (W >= 700) GEN_LABELS.forEach((lab, g) => { const yL = proj(cam.tx, GEN_Y[g], cam.tz);
     if (!yL) return; const y = yL[1]; if (y < 70 || y > H - 50) return;
     cx.fillStyle = `rgba(169,178,214,${.5 * reveal(t, g) * Math.max(0, Math.cos(cam.yaw + sway) - .35) / .65})`; cx.fillText(lab, 12, y + 4); });
   cx.lineCap = "round";
@@ -294,10 +301,10 @@ function drawSky(t) {
     if (p.b.includes("rep")) { cx.fillStyle = `rgba(200,206,220,${a})`; cx.fillText("⛓", bxp, by); bxp += bs; }
     if (p.b.includes("hol")) { cx.fillStyle = `rgba(232,214,173,${a})`; cx.fillText("✝", bxp, by); }
     const show = isH || isS || (p.k ? s > .1 : p.f === "oth" ? s > .45 : s > .3) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
-    if (show) { const fs = Math.max(p.k ? 11 : 10, Math.min(26, (p.k ? 17 : 14) * s));
+    if (show) { const fs = Math.max(p.k ? 11 : 10, Math.min(p.k ? 15 : 13, (p.k ? 17 : 14) * s));
       const nm = p.k || s > .55 || isH || isS ? p.n : p.n.split(" ")[0];
       const sub = (s > .6 || isH || isS) && p.d ? p.d : "";
-      const pr = (isS ? 1000 : isH ? 900 : 0) + (hl && hl.has(id) ? 200 : 0) + (p.k ? 100 : 0) + (p.k && p.p ? 30 : 0) + (p.f === "oth" ? 0 : 20) - zc / 1000;
+      const pr = (isS ? 1000 : isH ? 900 : 0) + (hl && hl.has(id) ? 200 : 0) + (p.k ? 100 : 0) + (p.k && p.p ? 30 : 0) + (MYLINE.has(id) ? 60 : 0) + (p.f === "oth" ? 0 : 20) - zc / 1000;
       LABELS.push({ X, Y: Y + R * 2.4 + fs, fs, nm, sub, a: Math.max(a, isS || isH ? 1 : 0), k: p.k, pr }); }
     cx.globalAlpha = 1; });
   LABELS.sort((a, b) => b.pr - a.pr); const boxes = [];
@@ -316,7 +323,8 @@ function frame(now) { const t = (now - t0) / 1000;
     cam.d *= 1 + Math.sin(k * Math.PI) * .12; if (k >= 1) anim = null; }
   // м'яке погойдування, коли ніхто не чіпає
   const idle = t - lastInput > 4 && !anim && !drag && !pinch;
-  sway += ((idle ? Math.sin(t * .13) * .22 : sway) - sway) * (idle ? .01 : 0);
+  sway += ((idle ? Math.sin(t * .13) * .16 : sway) - sway) * (idle ? .01 : 0);
+  tiltY += (tY - tiltY) * .06; tiltP += (tP - tiltP) * .06;
   drawBg(t); drawSky(t); requestAnimationFrame(frame); }
 
 // ---------- панель ----------
@@ -360,13 +368,13 @@ const touch = () => (performance.now() - t0) / 1000;
 sky.addEventListener("contextmenu", e => e.preventDefault());
 sky.addEventListener("pointerdown", e => { sky.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); anim = null; lastInput = touch();
   cam.yaw += sway; sway = 0;
-  if (pts.size === 1) { drag = { x: e.clientX, y: e.clientY, mode: (e.button === 2 || e.shiftKey || e.ctrlKey) ? "pan" : "rot" }; moved = false; sky.classList.add("drag"); }
+  if (pts.size === 1) { drag = { x: e.clientX, y: e.clientY, mode: (e.button === 2 || e.shiftKey || e.ctrlKey) ? "rot" : "pan" }; moved = false; sky.classList.add("drag"); }
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; drag = null; } });
 sky.addEventListener("pointermove", e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch && pts.size === 2) { lastInput = touch(); const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     pan(mx - pinch.mx, my - pinch.my); zoomAt(mx, my, pinch.d / d); pinch.d = d; pinch.mx = mx; pinch.my = my; moved = true; return; }
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; drag.x = e.clientX; drag.y = e.clientY; lastInput = touch();
-    if (drag.mode === "pan") pan(dx, dy); else { cam.yaw += dx * .005; cam.pitch = Math.max(-1.25, Math.min(1.25, cam.pitch + dy * .004)); } return; }
+    if (drag.mode === "pan") pan(dx, dy); else { cam.yaw = Math.max(YAW[0], Math.min(YAW[1], cam.yaw + dx * .004)); cam.pitch = Math.max(PITCH[0], Math.min(PITCH[1], cam.pitch + dy * .003)); } return; }
   const h = pick(e.clientX, e.clientY); if (h !== hover) { hover = h; sky.classList.toggle("hover", !!h); } });
 const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
   if (drag && !moved) { const id = pick(e.clientX, e.clientY); select(id, !!id); }
@@ -389,24 +397,26 @@ q.addEventListener("keydown", e => { if (e.key === "ArrowDown") { resIdx = Math.
 q.addEventListener("blur", () => setTimeout(() => res.style.display = "none", 150));
 
 document.getElementById("bMe").onclick = () => { sel = "taras"; famHl = null; legendState(); const set = lineage("taras", true, false); setHL(set); openPanel("taras");
-  history.replaceState(null, "", "#taras"); fit([...set], false, -.2, .12); };
-document.getElementById("bAll").onclick = () => { select(null); fit(ids, false, -.35, .16); };
+  history.replaceState(null, "", "#taras"); fit([...set], false, -.12, .08); };
+document.getElementById("bAll").onclick = () => { select(null); fit(ids, false, -.2, .1); };
 const withFacts = ids.filter(id => P[id].x.length >= 2);
 document.getElementById("bFact").onclick = () => select(withFacts[Math.floor(Math.random() * withFacts.length)], true);
 
 // легенда
 const legend = document.getElementById("legend");
-legend.innerHTML = Object.keys(FAMS).map(f => `<span class="chip" data-f="${f}"><span class="dot" style="color:${FAMS[f].color};background:${FAMS[f].color}"></span>${FAMS[f].name}</span>`).join("")
+legend.innerHTML = `<span class="chip" id="lgT">◎ Позначки</span>` + Object.keys(FAMS).map(f => `<span class="chip" data-f="${f}"><span class="dot" style="color:${FAMS[f].color};background:${FAMS[f].color}"></span>${FAMS[f].name}</span>`).join("")
   + `<span class="chip" style="cursor:default"><i style="color:#ff6b6b">★</i>війна <i>⛓</i>репресії <i>✝</i>Голодомор</span>`;
+document.getElementById("lgT").onclick = () => legend.classList.toggle("open");
 function legendState() { legend.querySelectorAll("[data-f]").forEach(el => el.classList.toggle("on", el.dataset.f === famHl)); }
 legend.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { const f = el.dataset.f; sel = null; setHL(null); closePanel();
   famHl = famHl === f ? null : f; legendState(); if (famHl) fit(ids.filter(id => P[id].f === f)); });
 
+MYLINE = lineage("taras", true, false);
 // старт: проліт крізь небо до дерева
 const startSet = W < 700 ? ["mykh_y", "kyl", "semen", "anton", "marusia", "nina"] : ids;
-if (W < 700) document.getElementById("hint").textContent = "Один палець — обертання · два — наближення й зсув · торкніться зорі";
-fit(startSet, true, -.35, .16); const target = { ...cam };
-Object.assign(cam, { d: target.d * 3.2, yaw: target.yaw - 1.4, pitch: .55 });
+if (W < 700) document.getElementById("hint").textContent = "Тягніть пальцем · два пальці — наближення · нахиліть телефон · торкніться зорі";
+fit(startSet, true, -.2, .1); const target = { ...cam };
+Object.assign(cam, { d: target.d * 3, yaw: target.yaw - .9, pitch: .45 });
 fly(target, 4200);
 requestAnimationFrame(frame);
 setTimeout(() => { document.getElementById("loading").style.opacity = 0; }, 500);
