@@ -83,21 +83,30 @@
 <script src="data.js"></script>
 <script>
 (() => {
-const SP = 120, GAP = 70, ROWH = 300;
+const SP = 120, GAP = 110, ROWH = 320, LCOL = 140, LROW = 54;
 const ids = Object.keys(PEOPLE);
 const P = PEOPLE;
 ids.forEach(id => { const p = P[id]; p.id = id; p.b = p.b || []; p.x = p.x || []; p.kids = []; p.sp = []; });
 ids.forEach(id => (P[id].p || []).forEach(pid => P[pid] && P[pid].kids.push(id)));
 
 // ---------- одиниці (подружжя) ----------
+// подружжя з ROWS
+ROWS.forEach(row => row.forEach(m => m.forEach((id, j) => { if (j > 0) { P[id].sp.push(m[j - 1]); P[m[j - 1]].sp.push(id); } })));
+// «листя» — діти, про яких відомі лише імена: збираємо їх у маленькі сузір'я під батьками
+const leafGroups = {}; const STACK = new Set();
+ids.forEach(id => { const p = P[id]; if (p.f === "oth" && p.p && !p.kids.length && !p.sp.length && !p.ph) { const key = p.p.join("+"); (leafGroups[key] = leafGroups[key] || []).push(id); } });
+Object.keys(leafGroups).forEach(k => { if (leafGroups[k].length >= 2) leafGroups[k].forEach(id => STACK.add(id)); else delete leafGroups[k]; });
+ROWS.forEach((row, g) => row.forEach(m => m.forEach(id => P[id].g = g)));
 const units = [];
 ROWS.forEach((row, g) => row.forEach((m, i) => {
+  if (m.length === 1 && STACK.has(m[0])) return;
   const u = { m, g, w: (m.length - 1) * SP, x: 0 };
-  m.forEach((id, j) => { P[id].u = u; P[id].off = (j - (m.length - 1) / 2) * SP; P[id].g = g;
-    if (j > 0) { P[id].sp.push(m[j - 1]); P[m[j - 1]].sp.push(id); } });
+  m.forEach((id, j) => { P[id].u = u; P[id].off = (j - (m.length - 1) / 2) * SP; });
   units.push(u);
 }));
-ids.forEach(id => { if (!P[id].u) console.warn("no unit", id); });
+// резервуємо місце під сузір'я дітей
+Object.keys(leafGroups).forEach(k => { const n = leafGroups[k].length, cols = n > 3 ? 2 : 1, gw = (cols - 1) * LCOL + SP * .6;
+  const u = P[k.split("+")[0]].u; u.w = Math.max(u.w, gw); });
 const rows = ROWS.map((_, g) => units.filter(u => u.g === g));
 // початкове розміщення
 rows.forEach(r => { let x = 0; r.forEach(u => { u.x = x + u.w / 2; x += u.w + GAP + SP * 0.4; }); const mid = x / 2; r.forEach(u => u.x -= mid); });
@@ -125,7 +134,7 @@ function sweep(dir) {
     const des = r.map(u => {
       let s = 0, c = 0;
       if (dir > 0) u.m.forEach(id => { const sx = srcX(id); if (sx !== null) { s += sx - P[id].off; c++; } });
-      else u.m.forEach(id => P[id].kids.forEach(k => { const ps = P[k].p; const mo = ps.reduce((a, q) => a + P[q].off, 0) / ps.length; s += px(k) - mo; c++; }));
+      else u.m.forEach(id => P[id].kids.forEach(k => { if (STACK.has(k)) return; const ps = P[k].p; const mo = ps.reduce((a, q) => a + P[q].off, 0) / ps.length; s += px(k) - mo; c++; }));
       return c ? 0.75 * (s / c) + 0.25 * u.x : u.x;
     });
     resolve(r, des);
@@ -133,7 +142,11 @@ function sweep(dir) {
 }
 for (let i = 0; i < 14; i++) { sweep(1); sweep(-1); }
 sweep(1);
-ids.forEach(id => { const p = P[id]; p.X = px(id); p.Y = p.g * ROWH; p.r = p.k ? 11 : (p.f === "oth" ? 6.5 : 8.5); p.tw = Math.random() * 6.28; });
+ids.forEach(id => { const p = P[id]; if (STACK.has(id)) return; p.X = px(id); p.Y = p.g * ROWH + (p.u.m.some(q => P[q].k) ? 0 : Math.sin(p.u.x * 0.013 + p.g * 1.7) * 26); p.r = p.k ? 12 : (p.f === "oth" ? 6.5 : 8.5); p.tw = Math.random() * 6.28; });
+Object.keys(leafGroups).forEach(k => { const ps = k.split("+"), L = leafGroups[k], n = L.length, cols = n > 3 ? 2 : 1;
+  const sx = ps.reduce((a, q) => a + P[q].X, 0) / ps.length, sy = P[ps[0]].Y;
+  L.forEach((id, i) => { const p = P[id], c = i % cols, r = Math.floor(i / cols);
+    p.X = sx + (c - (cols - 1) / 2) * LCOL; p.Y = sy + ROWH * .78 + r * LROW; p.r = 4.6; p.leaf = 1; p.tw = Math.random() * 6.28; }); });
 let minX = Infinity, maxX = -Infinity; ids.forEach(id => { minX = Math.min(minX, P[id].X); maxX = Math.max(maxX, P[id].X); });
 
 // ---------- ребра ----------
@@ -142,7 +155,7 @@ ids.forEach(c => { const p = P[c]; if (!p.p) return; const ps = p.p.filter(q => 
   const sx = ps.reduce((s, q) => s + P[q].X, 0) / ps.length, sy = P[ps[0]].Y;
   edges.push({ c, ps, sx, sy, dash: p.b.includes("dash"), pts: null }); });
 edges.forEach(e => { const c = P[e.c]; const pts = [];
-  const x0 = e.sx, y0 = e.sy + 14, x3 = c.X, y3 = c.Y - 14, y1 = y0 + ROWH * 0.45, y2 = y3 - ROWH * 0.45;
+  const x0 = e.sx, y0 = e.sy + 14, x3 = c.X, y3 = c.Y - 10, y1 = y0 + (y3 - y0) * 0.5, y2 = y3 - (y3 - y0) * 0.5;
   for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t;
     pts.push([u*u*u*x0 + 3*u*u*t*x0 + 3*u*t*t*x3 + t*t*t*x3, u*u*u*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y3]); }
   e.pts = pts; });
@@ -235,14 +248,15 @@ function drawSky(t) {
     const n = Math.max(1, Math.floor(rv * 24));
     cx.beginPath(); e.pts.slice(0, n + 1).forEach(([x, y], k) => { const [X, Y] = toS(x, y); k ? cx.lineTo(X, Y) : cx.moveTo(X, Y); });
     if (e.dash) cx.setLineDash([6, 6]);
-    cx.strokeStyle = col.replace(",1)", `,${(on ? .28 : .1) * a})`); cx.lineWidth = on ? 6 : 4; cx.stroke();
-    cx.strokeStyle = col.replace(",1)", `,${(on ? .9 : .42) * a})`); cx.lineWidth = on ? 1.8 : 1.1; cx.stroke();
+    const main = c.k && e.ps.some(q => P[q].k), lf = c.leaf;
+    cx.strokeStyle = col.replace(",1)", `,${(on ? .28 : main ? .14 : .05) * a})`); cx.lineWidth = on ? 6 : main ? 5 : 3; cx.stroke();
+    cx.strokeStyle = col.replace(",1)", `,${(on ? .9 : main ? .6 : lf ? .16 : .28) * a})`); cx.lineWidth = on ? 1.8 : main ? 1.5 : .9; cx.stroke();
     cx.setLineDash([]);
     if (on && rv >= 1) for (let q = 0; q < 2; q++) { const k = ((t * .35 + i * .137 + q * .5) % 1), idx = k * 24, i0 = Math.floor(idx), f = idx - i0;
       const p0 = e.pts[i0], p1 = e.pts[Math.min(24, i0 + 1)]; const [X, Y] = toS(p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f);
       const sz = Math.max(10, 26 * s); cx.globalAlpha = .95; cx.drawImage(SPR[c.f === "oth" ? "ch" : c.f], X - sz / 2, Y - sz / 2, sz, sz); cx.globalAlpha = 1; } });
   // шлюби
-  marriages.forEach(([a, b]) => { const rv = reveal(t, P[a].g); if (rv <= 0) return; const al = Math.min(vis(a), vis(b)) * rv;
+  marriages.forEach(([a, b]) => { const rv = reveal(t, P[a].g); if (rv <= 0 || cam.s < .32) return; const al = Math.min(vis(a), vis(b)) * rv;
     const [x1, y1] = toS(P[a].X, P[a].Y), [x2, y2] = toS(P[b].X, P[b].Y);
     cx.setLineDash([2, 5]); cx.strokeStyle = `rgba(255,230,190,${.45 * al})`; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(x1 + 10, y1); cx.lineTo(x2 - 10, y2); cx.stroke(); cx.setLineDash([]);
     const mx = (x1 + x2) / 2; cx.fillStyle = `rgba(255,190,200,${.8 * al})`; cx.font = `${Math.max(8, 13 * s)}px Segoe UI Symbol, Arial`; cx.textAlign = "center"; cx.fillText("♥", mx, y1 + 4 * Math.max(.6, s)); });
@@ -250,11 +264,10 @@ function drawSky(t) {
   const order = ids.slice().sort((a, b) => (P[a].k || 0) - (P[b].k || 0));
   order.forEach(id => { const p = P[id], rv = reveal(t, p.g); if (rv <= 0) return;
     const [X, Y] = toS(p.X, p.Y); if (X < -80 || X > W + 80 || Y < -80 || Y > H + 80) return;
-    const a = vis(id) * rv, isH = hover === id, isS = sel === id;
+    const a = vis(id) * rv * (p.leaf && !hl ? .75 : 1), isH = hover === id, isS = sel === id;
     const pulse = 1 + .12 * Math.sin(t * 1.6 + p.tw) + (rv < 1 ? (1 - rv) * 1.5 : 0);
     const R = Math.max(p.k ? 4 : 2.6, p.r * s) * pulse * (isH ? 1.45 : 1) * (isS ? 1.3 : 1);
     const sz = R * 7.5; cx.globalAlpha = a; cx.drawImage(SPR[p.f], X - sz / 2, Y - sz / 2, sz, sz);
-    if (p.k && s > .25) { cx.strokeStyle = rgba(FAMS[p.f].color, .35 * a); cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X - R * 3.2, Y); cx.lineTo(X + R * 3.2, Y); cx.moveTo(X, Y - R * 3.2); cx.lineTo(X, Y + R * 3.2); cx.stroke(); }
     if (p.b.includes("dash")) { cx.setLineDash([3, 4]); cx.strokeStyle = `rgba(255,255,255,${.5 * a})`; cx.beginPath(); cx.arc(X, Y, R * 2.2, 0, 6.29); cx.stroke(); cx.setLineDash([]); }
     if (isS) { cx.strokeStyle = rgba(FAMS[p.f].color, .8); cx.lineWidth = 1.5; cx.setLineDash([10, 8]); cx.lineDashOffset = -t * 20;
       cx.beginPath(); cx.arc(X, Y, R * 3.3, 0, 6.29); cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0; }
@@ -372,6 +385,7 @@ fit(W < 700 ? ["mykh_y", "semen", "nina", "valentyna_n", "taras"] : ids, W < 700
 fly(cam.x, cam.y, cam.s / .55, 2600);
 requestAnimationFrame(frame);
 setTimeout(() => { document.getElementById("loading").style.opacity = 0; }, 600);
+setTimeout(() => { document.getElementById("loading").remove(); }, 2600);
 setTimeout(() => { const h = document.getElementById("hint"); h.style.opacity = 1; setTimeout(() => h.style.opacity = 0, 6000); }, 3800);
 const start = decodeURIComponent(location.hash.slice(1));
 if (P[start]) setTimeout(() => select(start, true), 3600);
