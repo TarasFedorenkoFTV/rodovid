@@ -19,6 +19,10 @@
   .brand a{font-size:13px;color:#c5cdee;text-decoration:none;padding:2px 0}
   .brand a:hover{color:#fff}
   .btn{background:var(--glass);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.2s;white-space:nowrap}
+  .btn.on{border-color:var(--gold);background:rgba(255,217,138,.2);color:var(--gold)}
+  .srcline{margin-top:12px;font-size:13px;line-height:1.5;color:var(--muted)}
+  a.more{display:inline-block;margin-top:16px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--gold);text-decoration:none;font-size:14px}
+  a.more:hover{border-color:rgba(255,217,138,.6)}
   .btn:hover{border-color:rgba(255,217,138,.6);box-shadow:0 0 18px rgba(255,217,138,.25)}
   #search{position:relative}
   #q{width:220px;background:var(--glass);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px 8px 34px;font-size:14px;outline:none;backdrop-filter:blur(10px)}
@@ -77,7 +81,7 @@
     #hint{bottom:60px;font-size:13px;width:90%}
     #zoom{right:8px;bottom:8px}body.pan #zoom{display:none}
     #list{width:100%;border-right:0}
-    #panel{top:auto;bottom:0;height:60%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
+    #panel{top:auto;bottom:0;height:50%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
     #panel.open{transform:none}
     #legend{bottom:10px}
     .chip{padding:7px 11px;font-size:13px}
@@ -93,7 +97,7 @@
   <div class="brand"><b>Зоряне дерево роду</b><a href="../">← на головну</a></div>
   <div id="search"><input id="q" placeholder="Знайти людину…" autocomplete="off" aria-label="Знайти людину"><div id="res"></div></div>
   <button class="btn" id="bList" title="Список усіх людей" aria-label="Список усіх людей">☰<span class="t"> Список</span></button>
-  <button class="btn" id="bMe" title="Мій шлях" aria-label="Мій шлях">✦<span class="t"> Мій шлях</span></button>
+  <button class="btn" id="bMe" title="Показати лише прямих предків Тараса" aria-label="Лише прямі предки Тараса" aria-pressed="false">✦<span class="t"> Прямі предки</span></button>
   <button class="btn" id="bFact" title="Випадковий факт" aria-label="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
   <button class="btn" id="bAll" title="Усе дерево" aria-label="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
@@ -223,7 +227,7 @@ function rot(x, y, z) { const yw = cam.yaw + sway + tiltY, pt = cam.pitch + tilt
 function proj(x, y, z) { const [a, b, c] = rot(x - cam.tx, y - cam.ty, z - cam.tz); const zc = c + cam.d; if (zc < 40) return null; const k = F / zc; return [W / 2 + a * k, H / 2 + b * k, k, zc]; }
 function axes() { const yw = cam.yaw + sway + tiltY, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   return { r: [c, 0, -s], u: [-sp * s, cp, -sp * c] }; }
-function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .6 : 0; }
+function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .5 : 0; }
 function fit(list, instant, yaw, pitch) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, z = 0;
   list.forEach(id => { const p = P[id]; a = Math.min(a, p.X); b = Math.max(b, p.X); c = Math.min(c, p.Y); d = Math.max(d, p.Y); z += p.Z; });
   const aw = W - panelW() - 80, ah = H - panelH() - 170, bw = Math.max(400, b - a), bh = Math.max(400, d - c);
@@ -266,10 +270,10 @@ function drawBg(t) {
     const lg = bx.createLinearGradient(tx, ty, x, y); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(1, `rgba(255,245,220,${.9 * (1 - k)})`);
     bx.strokeStyle = lg; bx.lineWidth = 2; bx.beginPath(); bx.moveTo(tx, ty); bx.lineTo(x, y); bx.stroke(); } }
 }
-function vis(id) { if (hl && !hl.has(id)) return .12; if (famHl && P[id].f !== famHl) return .14; return 1; }
+function vis(id) { if (ONLY && !MYLINE.has(id)) return 0; if (hl && !hl.has(id)) return .12; if (famHl && P[id].f !== famHl) return .14; return 1; }
 function reveal(t, g) { return Math.max(0, Math.min(1, (t - g * REVEAL - .3) / .7)); }
 function fog(zc) { return Math.max(.28, Math.min(1, 1.35 - (zc - cam.d) / 2600)); }
-const LABELS = [], SCR = {}; let MYLINE = new Set();
+const LABELS = [], SCR = {}; let MYLINE = new Set(), ONLY = false; // ONLY — показувати лише прямих предків Тараса
 function drawSky(t) {
   cx.clearRect(0, 0, W, H);
   ids.forEach(id => { const p = P[id]; SCR[id] = proj(p.X, p.Y, p.Z); });
@@ -281,7 +285,7 @@ function drawSky(t) {
   cx.lineCap = "round";
   // ребра
   edges.forEach((e, i) => { const c = P[e.c]; const rv = reveal(t, c.g - .4); if (rv <= 0) return;
-    const a = Math.min(vis(e.c), Math.max(...e.ps.map(vis)));
+    const a = Math.min(vis(e.c), Math.max(...e.ps.map(vis))); if (!a) return;
     const on = flowEdges.has(i), main = c.k && e.ps.some(q => P[q].k), lf = c.leaf;
     const col = rgba(FAMS[c.f === "oth" && P[e.ps[0]].f !== "oth" ? P[e.ps[0]].f : c.f].color, 1);
     const n = Math.max(1, Math.floor(rv * 24)); const sp = [];
@@ -298,7 +302,7 @@ function drawSky(t) {
       const sz = Math.max(10, 26 * pp[2]); cx.globalAlpha = .95; cx.drawImage(SPR[c.f === "oth" ? "ch" : c.f], pp[0] - sz / 2, pp[1] - sz / 2, sz, sz); cx.globalAlpha = 1; } });
   // шлюби
   marriages.forEach(([a, b]) => { const rv = reveal(t, P[a].g), A = SCR[a], B = SCR[b]; if (rv <= 0 || !A || !B) return;
-    const al = Math.min(vis(a), vis(b)) * rv * fog(A[3]); const k = A[2];
+    const al = Math.min(vis(a), vis(b)) * rv * fog(A[3]); const k = A[2]; if (!al) return;
     cx.setLineDash([2, 5]); cx.strokeStyle = `rgba(255,230,190,${.42 * al})`; cx.lineWidth = 1.1; cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.stroke(); cx.setLineDash([]);
     if (k > .3) { cx.fillStyle = `rgba(255,190,200,${.8 * al})`; cx.font = `${Math.max(8, 13 * k)}px Segoe UI Symbol, Arial`; cx.textAlign = "center"; cx.fillText("♥", (A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 4 * k); } });
   // зорі — від дальніх до ближніх
@@ -306,7 +310,7 @@ function drawSky(t) {
   order.forEach(id => { const p = P[id], rv = reveal(t, p.g); if (rv <= 0) return;
     const [X, Y, k0, zc] = SCR[id]; if (X < -80 || X > W + 80 || Y < -80 || Y > H + 80) return;
     const s = k0; // пікселі на одиницю світу
-    const fa = fog(zc), a = vis(id) * rv * fa * (p.leaf && !hl ? .8 : 1), isH = hover === id, isS = sel === id;
+    const fa = fog(zc), a = vis(id) * rv * fa * (p.leaf && !hl ? .8 : 1), isH = hover === id, isS = sel === id; if (a <= 0) return;
     const pulse = 1 + .12 * Math.sin(t * 1.6 + p.tw) + (rv < 1 ? (1 - rv) * 1.5 : 0);
     const R = Math.max(p.k ? 3.5 : 2.2, p.r * s) * pulse * (isH ? 1.45 : 1) * (isS ? 1.3 : 1);
     const sz = R * 7.5; cx.globalAlpha = a; cx.drawImage(SPR[p.f], X - sz / 2, Y - sz / 2, sz, sz);
@@ -318,7 +322,7 @@ function drawSky(t) {
     if (p.b.includes("war")) { cx.fillStyle = `rgba(255,107,107,${a})`; cx.fillText("★", bxp, by); bxp += bs; }
     if (p.b.includes("rep")) { cx.fillStyle = `rgba(200,206,220,${a})`; cx.fillText("⛓", bxp, by); bxp += bs; }
     if (p.b.includes("hol")) { cx.fillStyle = `rgba(232,214,173,${a})`; cx.fillText("✝", bxp, by); }
-    const show = isH || isS || (p.k ? s > .1 : p.f === "oth" ? s > .4 : s > .22) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
+    const show = isH || isS || ONLY || (p.k ? s > .1 : p.f === "oth" ? s > .4 : s > .22) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
     if (show) { const fs = (isH || isS ? 1.1 : 1) * Math.max(p.k ? 13 : 12, Math.min(p.k ? 17 : 15, (p.k ? 19 : 16) * s));
       const nm = p.k || s > .5 || isH || isS ? p.n : p.n.split(" ")[0];
       const sub = (s > .55 || isH || isS) && p.d ? p.d : "";
@@ -354,6 +358,8 @@ function frame(now) { const t = (now - t0) / 1000;
 // ---------- панель ----------
 const panel = document.getElementById("panel"), pc = document.getElementById("pc");
 const panelOpen = () => panel.classList.contains("open");
+const CHK = ["chekany/", "Чекани й Кадуки"], FED = ["fedorenky/", "Федоренки й Бойки"];
+const SECT = { ch: CHK, zah: CHK, lyu: CHK, kad: CHK, nes: ["nesteruky/", "Нестеруки й Волошини"], fed: FED, fyl: FED, boy: FED }; // куди веде «Читати в розділі»
 const BADGE = { war: ["★ Воював у 1939–1945", "war"], rep: ["⛓ Репресований", "rep"], hol: ["✝ Жертва Голодомору", "hol"], dash: ["Спорідненість не доведена", "dash"] };
 function chip(id) { const p = P[id]; return `<span class="p" data-id="${id}"><span class="dot" style="color:${FAMS[p.f].color};background:${FAMS[p.f].color}"></span>${p.n}</span>`; }
 function relText(id) { const p = P[id], par = (p.p || []).filter(q => P[q]), sib = new Set();
@@ -368,12 +374,14 @@ function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoF
     <h2>${p.n}</h2><div class="dates">${p.d || ""}</div>
     <div class="tags"><span class="tag" style="border-color:${FAMS[p.f].color};color:${FAMS[p.f].color}">${FAMS[p.f].name}</span>${p.b.map(b => `<span class="tag ${BADGE[b][1]}">${BADGE[b][0]}</span>`).join("")}</div>
     ${facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`}
-    <div class="rel">${relText(id)}</div>`;
+    ${p.s ? `<div class="srcline">Джерело: ${p.s}</div>` : ""}
+    <div class="rel">${relText(id)}</div>
+    ${SECT[p.f] ? `<a class="more" href="../${SECT[p.f][0]}#:~:text=${encodeURIComponent(p.n).replace(/-/g, "%2D")}">Читати в розділі «${SECT[p.f][1]}» →</a>` : ""}`;
   panel.classList.add("open"); document.body.classList.add("pan"); panel.scrollTop = 0;
   pc.querySelectorAll(".p").forEach(el => el.onclick = () => select(el.dataset.id, true)); }
 function closePanel() { panel.classList.remove("open"); document.body.classList.remove("pan"); }
 document.getElementById("close").onclick = () => select(null);
-function select(id, flyTo) { sel = id; famHl = null; legendState(); lastInput = (performance.now() - t0) / 1000;
+function select(id, flyTo) { if (id && ONLY && !MYLINE.has(id)) setOnly(false); sel = id; famHl = null; legendState(); lastInput = (performance.now() - t0) / 1000;
   if (!id) { setHL(null); closePanel(); history.replaceState(null, "", location.pathname); return; }
   const set = lineage(id); P[id].sp.forEach(q => set.add(q)); setHL(set); openPanel(id);
   history.replaceState(null, "", "#" + id);
@@ -381,7 +389,7 @@ function select(id, flyTo) { sel = id; famHl = null; legendState(); lastInput = 
     fly({ tx: p.X + ax.r[0] * ox + ax.u[0] * oy, ty: p.Y + ax.u[1] * oy, tz: p.Z + ax.r[2] * ox + ax.u[2] * oy, d, yaw: cam.yaw, pitch: cam.pitch }); } }
 
 // ---------- керування ----------
-function pick(sx, sy) { let best = null, bd = 1e9; ids.forEach(id => { const q = SCR[id]; if (!q) return;
+function pick(sx, sy) { let best = null, bd = 1e9; ids.forEach(id => { const q = SCR[id]; if (!q || (ONLY && !MYLINE.has(id))) return;
   const d = Math.hypot(q[0] - sx, q[1] - sy), r = Math.max(TOUCHY ? 24 : 16, P[id].r * q[2] * 2.5); if (d < r && d < bd) { bd = d; best = id; } }); return best; }
 function pan(dx, dy) { const ax = axes(), k = F / cam.d; cam.tx -= (ax.r[0] * dx + ax.u[0] * dy) / k; cam.ty -= (ax.u[1] * dy) / k; cam.tz -= (ax.r[2] * dx + ax.u[2] * dy) / k; }
 function zoomAt(mx, my, f) { const ax = axes(), k0 = F / cam.d; const ox = (mx - W / 2) / k0, oy = (my - H / 2) / k0;
@@ -431,9 +439,10 @@ q.addEventListener("keydown", e => { if (e.key === "ArrowDown") { resIdx = Math.
   if (e.key === "ArrowUp") { resIdx = Math.max(0, resIdx - 1); renderRes(); } if (e.key === "Enter" && resList[resIdx]) go(resList[resIdx]); });
 q.addEventListener("blur", () => setTimeout(() => res.style.display = "none", 150));
 
-document.getElementById("bMe").onclick = () => { sel = "taras"; famHl = null; legendState(); const set = lineage("taras", true, false); setHL(set); openPanel("taras");
-  history.replaceState(null, "", "#taras"); fit([...set], false, -.12, .08); };
-document.getElementById("bAll").onclick = () => { select(null); fit(ids, false, -.2, .1); };
+const bMe = document.getElementById("bMe");
+function setOnly(v) { ONLY = v; bMe.classList.toggle("on", v); bMe.setAttribute("aria-pressed", v); }
+bMe.onclick = () => { setOnly(!ONLY); select(null); lastInput = touch(); fit(ONLY ? [...MYLINE] : ids, false, ONLY ? -.12 : -.2, ONLY ? .08 : .1); };
+document.getElementById("bAll").onclick = () => { setOnly(false); select(null); fit(ids, false, -.2, .1); };
 const withFacts = ids.filter(id => P[id].x.length >= 2);
 document.getElementById("bFact").onclick = () => select(withFacts[Math.floor(Math.random() * withFacts.length)], true);
 
