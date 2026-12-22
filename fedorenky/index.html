@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Федоренки й Бойки · Родовід нашої родини</title>
+<style>
+  :root{--green:#1d4a5c;--green2:#2b6a82;--ink:#22302b;--muted:#5f6d67;--line:#dfe3de;--bg:#f7f6f1;--card:#fff;--gold:#a8853a;--soft:#eef2ee}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:18px}
+  a{color:var(--green2)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  nav.top{position:sticky;top:0;z-index:5;background:rgba(247,246,241,.95);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);font-family:Arial,sans-serif;font-size:14px}
+  nav.top .wrap{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-top:10px;padding-bottom:10px}
+  nav.top a{text-decoration:none;color:var(--ink)}
+  nav.top a.home{color:var(--green);font-weight:bold}
+  header.hero{background:var(--green);color:#fff;padding:54px 0 46px}
+  .hero small{letter-spacing:.14em;text-transform:uppercase;font-family:Arial,sans-serif;font-size:12px;opacity:.85}
+  .hero h1{font-size:46px;line-height:1.15;margin:10px 0 12px;font-weight:normal}
+  .hero p{margin:0;max-width:680px;font-size:19px;opacity:.93}
+  section{padding:46px 0 10px}
+  h2{font-weight:normal;font-size:31px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 24px;font-size:17px}
+  h3{font-weight:normal;font-size:23px;margin:0 0 4px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+  .fact b{display:block;font-size:30px;font-weight:normal;color:var(--green)}
+  .fact span{font-size:16px;color:var(--muted)}
+  /* tree */
+  .tree{display:flex;flex-direction:column;gap:0;margin-top:10px}
+  .gen{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:stretch}
+  .gen .when{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);text-align:right;padding-top:16px;border-right:3px solid var(--line);padding-right:14px}
+  .gen .when b{display:block;color:var(--green);font-size:14px}
+  .couples{display:flex;flex-wrap:wrap;gap:12px;padding:10px 0}
+  .p{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:210px;flex:1 1 230px;max-width:440px}
+  .p .n{font-size:18px}
+  .p .d{font-family:Arial,sans-serif;font-size:13px;color:var(--muted)}
+  .p.main{border-left:4px solid var(--green)}
+  .p.kad{border-left:4px solid var(--gold)}
+  .p.zah{border-left:4px solid #7a9bb5}
+  .legend{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  /* stories */
+  .story{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin:0 0 18px}
+  .story .tag{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+  .story p{margin:10px 0 0}
+  .quote{border-left:3px solid var(--gold);margin:14px 0 0;padding:4px 0 4px 14px;color:#4a514d;font-style:italic}
+  .maybe{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);margin-top:10px}
+  /* timeline */
+  .tl{position:relative;margin:20px 0 0;padding-left:26px;border-left:3px solid var(--line)}
+  .tl div{position:relative;margin:0 0 18px}
+  .tl div::before{content:"";position:absolute;left:-34px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--green)}
+  .tl b{font-family:Arial,sans-serif;color:var(--green);font-size:15px;display:block}
+  .owner{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+  .owner span{background:var(--soft);border-radius:20px;padding:6px 14px;font-size:16px}
+  .owner span.arrow{background:none;padding:6px 0;color:var(--muted)}
+  /* docs */
+  .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .doc a.img{display:block;background:#e8e6de;height:200px;overflow:hidden}
+  .doc img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .doc .t{padding:14px 16px 16px;font-size:16px}
+  .doc .t b{display:block;font-size:18px;font-weight:normal;margin-bottom:4px}
+  .doc .t i{display:block;color:#4a514d;margin:6px 0}
+  .doc .src{display:block;margin-top:6px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
+  .ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;position:relative}
+  .f .ic{font-size:26px;line-height:1}
+  .f h4{font-weight:normal;font-size:19px;margin:8px 0 6px}
+  .f p{margin:0;font-size:16px}
+  .f .s{display:block;margin-top:8px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
+  .fgroup{font-family:Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:26px 0 12px}
+  .help{background:var(--green);color:#fff;border-radius:12px;padding:28px 30px}
+  .help h2{color:#fff}
+  .help ul{margin:12px 0 0;padding-left:22px}
+  .sources{font-family:Arial,sans-serif;font-size:14px;color:var(--muted)}
+  .sources li{margin-bottom:6px}
+  footer{text-align:center;color:var(--muted);font-family:Arial,sans-serif;font-size:12px;padding:40px 22px 50px}
+  @media (max-width:640px){
+    body{font-size:17px}
+    .hero h1{font-size:34px}
+    .gen{grid-template-columns:1fr;gap:0}
+    .gen .when{text-align:left;border-right:none;border-bottom:2px solid var(--line);padding:12px 0 4px}
+    .gen .when b{display:inline;margin-right:8px}
+    .story{padding:20px 18px}
+  }
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="home" href="../">← Родовід</a>
+  <a href="#tree">Дерево</a>
+  <a href="../nebo/#ioan">✦ Зоряне дерево</a>
+  <a href="#stories">Історії</a>
+  <a href="#village">Федюківка</a>
+  <a href="#boiky">Бойки й Куценки</a>
+  <a href="#bohun">Богун</a>
+  <a href="#docs">Документи</a>
+  <a href="#help">Допомогти</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <small>Гілка дідуся Віктора й бабусі Зінаїди</small>
+  <h1>Федоренки й Бойки</h1>
+  <p>Одне село, Федюківка на Лисянщині, і понад 250 років роду в його церковних книгах.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Коротко</h2>
+  <p>Рід Федоренків простежено в документах до Івана Федоренка, що народився близько 1765 року. Усі покоління жили в одному селі. Рід прабабусі Марії, який удома називали Феленюками, у книгах пишеться <b>Филонюки</b> і сягає Филона, народженого близько 1750 року.</p>
+  <div class="facts">
+    <div class="fact"><b>6 поколінь</b><span>Федоренків від дідуся Віктора до Івана</span></div>
+    <div class="fact"><b>бл. 1750</b><span>народився Филон, найстаріший знайдений предок цієї гілки</span></div>
+    <div class="fact"><b>3 імені</b><span>мав прапрадід: Іов, Євгеній та Іона</span></div>
+    <div class="fact"><b>132</b><span>односельці не повернулися з війни; воювало 358</span></div>
+  </div>
+</div></section>
+
+<section id="tree"><div class="wrap">
+  <h2>Дерево предків</h2>
+  <p class="lead">Від молодших до старших. Дати до 1918 року подано за старим стилем.</p>
+  <div class="legend"><span><i style="background:var(--green)"></i>Федоренки</span><span><i style="background:var(--gold)"></i>Филонюки</span></div>
+  <div class="tree">
+    <div class="gen"><div class="when"><b>1936</b></div><div class="couples"><div class="p main"><div class="n">Віктор Іванович Федоренко</div><div class="d">02.07.1936, Федюківка – 15.09.2016 · дружина Зінаїда Борисівна Бойко</div></div></div></div>
+    <div class="gen"><div class="when"><b>1911–12</b></div><div class="couples"><div class="p main"><div class="n">Іван (Іоан) Йонович Федоренко</div><div class="d">8.05.1911 – бл. 1948</div></div><div class="p kad"><div class="n">Марія Іларіонівна Филонюк</div><div class="d">29.03.1912 · удома й у паспорті записана інакше</div></div></div></div>
+    <div class="gen"><div class="when"><b>1865–83</b></div><div class="couples"><div class="p main"><div class="n">Іона (Євгеній, Іов) Карпович</div><div class="d">нар. 24.09.1865</div></div><div class="p main"><div class="n">Марія Кузьмівна Бердичевська</div><div class="d">нар. бл. 1874 · шлюб 1900</div></div><div class="p kad"><div class="n">Іларіон Павлович Филонюк</div><div class="d">нар. бл. 1879 · шлюб 1903</div></div><div class="p kad"><div class="n">Христина Іванівна Музичук</div><div class="d">нар. 24.07.1883 · та сама «Христя»</div></div></div></div>
+    <div class="gen"><div class="when"><b>1840-ві</b></div><div class="couples"><div class="p main"><div class="n">Карп Якович Федоренко</div><div class="d">бл. 1844 – 2.12.1898</div></div><div class="p main"><div class="n">Катерина Яківна</div><div class="d">нар. бл. 1844</div></div><div class="p kad"><div class="n">Павло Матвійович Филонюк</div><div class="d">нар. бл. 1848</div></div></div></div>
+    <div class="gen"><div class="when"><b>1808–23</b></div><div class="couples"><div class="p main"><div class="n">Яків Іванович Федоренко</div><div class="d">нар. бл. 1808 · живий ще 1874 року</div></div><div class="p main"><div class="n">Марина Іванівна</div><div class="d">бл. 1812 – 16.01.1892</div></div><div class="p kad"><div class="n">Матвій Миронович Филонюк</div><div class="d">бл. 1823–28 – 29.12.1884 · дружина Агафія Григорівна</div></div></div></div>
+    <div class="gen"><div class="when"><b>1791</b></div><div class="couples"><div class="p kad"><div class="n">Мирон, син Филона</div><div class="d">хрещений 17.08.1791 · дружина Ірина</div></div></div></div>
+    <div class="gen"><div class="when"><b>1750–72</b></div><div class="couples"><div class="p main"><div class="n">Іван Федоренко</div><div class="d">нар. бл. 1765 – помер до 1819</div></div><div class="p main"><div class="n">Дарія</div><div class="d">нар. бл. 1772 · жива ще 1837 року</div></div><div class="p kad"><div class="n">Филон</div><div class="d">нар. бл. 1750 – помер до 1821</div></div><div class="p kad"><div class="n">Наталія</div><div class="d">нар. бл. 1757</div></div></div></div>
+  </div>
+</div></section>
+
+<section id="stories"><div class="wrap">
+  <h2>Історії</h2>
+  <div class="story"><span class="tag">нар. бл. 1765</span><h3>Іван Федоренко, господар із робітниками</h3>
+    <p>У списку 1798 року Іванові 33. Він живе окремим двором із дружиною Дарією й дітьми, і в дворі записані ще двоє робітників і робітниця. До 1819 року Іван помер, а Дарія лишилася вдовою. У 1821 році їй 49, при ній наймолодший син Яків, 13 років. Саме від нього йде наша лінія.</p>
+    <p class="maybe">Поруч жив старий Федір на прізвисько Шкляр, а його сини згодом записані Федоренками. Іван міг бути йому сином або родичем: у 1790 році хрестили Петра, сина Івана, «шклярового родича». Спорідненість поки не доведено, тому на дереві Федора немає.</p></div>
+  <div class="story"><span class="tag">1865 – ?</span><h3>Чоловік із трьома іменами</h3>
+    <p>Прапрадіда охрестили <b>Іовом</b>. Потім у церковних книгах його пишуть то <b>Євгенієм</b>, то <b>Іоною</b>, а дружини, батько й брати щоразу ті самі. Тому сина Івана могли звати й Євгенійовичем, і Йоновичем. Родина запам'ятала правильно: Йонович.</p>
+    <p>Був одружений двічі. Від першої дружини, Васси, мав дочку Марію та синів Йоакима й Федора. У 1900 році 35-річним удівцем повінчався з Марією Бердичевською. Їхній перший син Іван помер малим у 1902 році, а 8 травня 1911-го народився ще один Іван, наш прадід.</p></div>
+  <div class="story"><span class="tag">8.05.1911 – бл. 1948</span><h3>Іван Йонович: фінська, німецька й два роки вдома</h3>
+    <p>Одружився 5 лютого 1933 року, у розпал Голодомору. За родинними спогадами, 1937 року пішов до війська, потрапив на фінську війну, потім на німецьку й повернувся лише 1946-го. Прожив удома два роки й помер. Синові Вікторові тоді було близько дванадцяти.</p>
+    <p class="maybe">Шлюб і війна відомі зі спогадів родини; військових документів поки не знайдено.</p></div>
+  <div class="story"><span class="tag">нар. 29.03.1912</span><h3>Марія: Феленюк, Аригонівна, Лаврентіївна</h3>
+    <p>У метриці її батько Іларіон Филонюк, тож «Аригонівна» це Іларіонівна, вимовлена по-домашньому. А прізвище, схоже, означає просто «Филонові»: так стали звати нащадків Филона. Поруч із записом про її народження хтось дописав дату, січень 1967 року: мабуть, тоді видавали довідку.</p>
+    <p class="maybe">Родина пам'ятає інший день народження, 12 травня 1912 року. Рік смерті теж треба уточнити: 1984-й чи у віці 84 років.</p></div>
+  <div class="story"><span class="tag">нар. 12.03.1914</span><h3>Христина Маринчук, двоюрідна сестра</h3>
+    <p>Удома не знали напевно, двоюрідна вона дідусеві Віктору чи троюрідна. Метрики відповіли: <b>двоюрідна</b>. Її мати Марія була сестрою Івана Йоновича по батькові й 1909 року вийшла за Гаврила Маринчука.</p></div>
+</div></section>
+
+<section id="village"><div class="wrap">
+  <h2>Федюківка</h2>
+  <div class="tl">
+    <div><b>1768</b>У селі вже стоїть церква Архістратига Михаїла. До революції це Таращанський повіт Київської губернії.</div>
+    <div><b>XIX століття</b>Село переходить від власника до власника: Браницькі, Єрличі, Злотницька, Щука, Узембло, знову Єрлич.</div>
+    <div><b>1861</b>Кінець кріпацтва. У метриці 1865 року Карпа Федоренка вже названо «свободный обыватель».</div>
+    <div><b>1907</b>Відкрито школу.</div>
+    <div><b>1932–1933</b>Голодомор забрав близько 222 людей, поіменно відомо 167. Серед них є Федоренки, Бойки й Маринчуки; чи це наша рідня, не встановлено.</div>
+    <div><b>26 січня 1944</b>Бій за село. З 358 односельців, що воювали, загинули 132.</div>
+  </div>
+</div></section>
+
+<section id="boiky"><div class="wrap">
+  <h2>Бойки й Куценки</h2>
+  <div class="story"><h3>Борис Бойко</h3><p>Прадід, батько бабусі Зінаїди. Воював і повернувся близько 1946–47 року. Документів про нього поки не знайдено: не знаємо ні по батькові, ні року народження, ні села, а Бойків навколо було багато.</p></div>
+  <div class="story"><h3>Марина Арехтівна Куценко</h3><p>Є сильна зачіпка. 25 лютого 1912 року у Федюківці народилася Марина, дочка Куценка й Євдокії Аполлосівни. Ім'я батька священник спершу почав писати на «Ар…», потім закреслив і виправив на <b>Єрофей</b>. Чи не звідси родинне «Арехтівна»?</p><p class="maybe">Це кандидатка, а не доведений предок. Підтвердити може свідоцтво про народження Зінаїди або документи самої Марини.</p></div>
+</div></section>
+
+<section id="bohun"><div class="wrap">
+  <h2>А як же Іван Богун?</h2>
+  <p>У родині є версія, що ми від полковника Богуна, якого нібито звали Федоренком. Підтвердження поки немає: історики вважають його походження неясним, а наша лінія в документах починається на століття пізніше, близько 1765 року. Прізвище «Федоренко» означає «син Федора» й виникало в багатьох селах окремо. Гарна легенда, але тільки легенда.</p>
+</div></section>
+
+<section id="docs"><div class="wrap">
+  <h2>Документи</h2>
+  <div class="docs">
+    <div class="doc"><a class="img" href="img/F01_1911_Ivan_Fedorenko_narodzhennia.jpg"><img src="img/F01_1911_Ivan_Fedorenko_narodzhennia.jpg" alt="1911 · Народження Івана" loading="lazy"></a><div class="t"><b>1911 · Народження Івана</b>«Іоаннъ», син Євгенія Карповича Федоренка й Марії Кузьмівни, 8 травня 1911 року.<span class="src">Метрична книга, FamilySearch 7818975, кадр 576</span></div></div>
+    <div class="doc"><a class="img" href="img/F02_1900_shliub_Yevhenii_Fedorenko_Bordychevska.jpg"><img src="img/F02_1900_shliub_Yevhenii_Fedorenko_Bordychevska.jpg" alt="1900 · Шлюб Євгенія й Марії" loading="lazy"></a><div class="t"><b>1900 · Шлюб Євгенія й Марії</b>Йому 35, другий шлюб; їй 26, перший.<span class="src">Метрична книга, FamilySearch 7818974, кадр 748</span></div></div>
+    <div class="doc"><a class="img" href="img/F07_1862_spysok_Yakiv_Ivanovych_Karp.jpg"><img src="img/F07_1862_spysok_Yakiv_Ivanovych_Karp.jpg" alt="1862 · Двір Якова Івановича" loading="lazy"></a><div class="t"><b>1862 · Двір Якова Івановича</b>Яків Федоренко, 52, дружина Марина, син Карп, 18.<span class="src">Сповідний список</span></div></div>
+    <div class="doc"><a class="img" href="img/F09_1821_spysok_Dariia_syn_Yakiv.jpg"><img src="img/F09_1821_spysok_Dariia_syn_Yakiv.jpg" alt="1821 · Вдова Дарія" loading="lazy"></a><div class="t"><b>1821 · Вдова Дарія</b>«Мать ихъ Дарія вдова», 49, при ній син Яків, 13. Останні рядки праворуч.<span class="src">Сповідний список</span></div></div>
+    <div class="doc"><a class="img" href="img/F10_1807_spysok_Ivan_Fedorenko.jpg"><img src="img/F10_1807_spysok_Ivan_Fedorenko.jpg" alt="1807 · Іван Федоренко" loading="lazy"></a><div class="t"><b>1807 · Іван Федоренко</b>Найстаріший доведений предок, 42 роки.<span class="src">Сповідний список, FamilySearch 7805058</span></div></div>
+    <div class="doc"><a class="img" href="img/L01_1912_Mariia_Fylyniuk.jpg"><img src="img/L01_1912_Mariia_Fylyniuk.jpg" alt="1912 · Народження Марії" loading="lazy"></a><div class="t"><b>1912 · Народження Марії</b>Дочка Іларіона Павловича Филинюка й Христини Іванівни.<span class="src">Метрична книга, FamilySearch 7818975, кадр 599</span></div></div>
+    <div class="doc"><a class="img" href="img/K01_1912_Maryna_Kutsenko.jpg"><img src="img/K01_1912_Maryna_Kutsenko.jpg" alt="1912 · Марина Куценко" loading="lazy"></a><div class="t"><b>1912 · Марина Куценко</b>Кандидатка на прабабусю. Видно виправлене ім'я батька.<span class="src">Метрична книга, FamilySearch 7818975, кадр 596</span></div></div>
+  </div>
+</div></section>
+
+<section id="help"><div class="wrap"><div class="help">
+  <h2>Чим можете допомогти ви</h2>
+  <ul>
+    <li><b>Борис Бойко:</b> по батькові, рік народження, з якого він села.</li>
+    <li><b>Марина Куценко:</b> рік народження, село, будь-які документи.</li>
+    <li><b>Марія Филонюк (Феленюк):</b> коли вона померла?</li>
+    <li><b>Іван Йонович:</b> військовий квиток, довідки, листи, фото.</li>
+    <li>Чи чув хтось удома імена Карп, Давид, Лука, Іларіон, Єрофій?</li>
+  </ul>
+</div></div></section>
+
+<section><div class="wrap">
+  <h2>Джерела</h2>
+  <ul class="sources">
+    <li>Метричні книги Федюківки 1786–1794 і 1860–1921, сповідні списки 1798–1874 (ДАЧО, ф. 931; ЦДІАК, ф. 127), через FamilySearch. Частину записів прочитано лише за покажчиком.</li>
+    <li>Національна книга пам'яті жертв Голодомору. Черкаська область, ч. 1, с. 526–528.</li>
+    <li>Історія села: Вікіпедія, ukrssr.com.ua.</li>
+    <li>Спогади родини.</li>
+  </ul>
+</div></section>
+<footer>Родовід нашої родини · сторінку оновлюємо в міру нових знахідок</footer>
+</body>
+</html>
