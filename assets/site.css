@@ -1,0 +1,81 @@
+/* Спільні стилі всіх сторінок «Родоводу». Колір гілки задає кожна сторінка у своєму <head>. */
+  :root{--green:#1f4d3f;--green2:#2f6b58;--ink:#22302b;--muted:#5f6d67;--line:#dfe3de;--bg:#f7f6f1;--card:#fff;--gold:#a8853a;--soft:#eef2ee}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:18px}
+  a{color:var(--green2)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  nav.top{position:sticky;top:0;z-index:5;background:rgba(247,246,241,.95);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);font-family:Arial,sans-serif;font-size:14px}
+  nav.top .wrap{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-top:10px;padding-bottom:10px}
+  nav.top a{text-decoration:none;color:var(--ink)}
+  nav.top a.home{color:var(--green);font-weight:bold}
+  header.hero{background:var(--green);color:#fff;padding:54px 0 46px}
+  .hero small{letter-spacing:.14em;text-transform:uppercase;font-family:Arial,sans-serif;font-size:12px;opacity:.85}
+  .hero h1{font-size:46px;line-height:1.15;margin:10px 0 12px;font-weight:normal}
+  .hero p{margin:0;max-width:680px;font-size:19px;opacity:.93}
+  section{padding:46px 0 10px}
+  h2{font-weight:normal;font-size:31px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 24px;font-size:17px}
+  h3{font-weight:normal;font-size:23px;margin:0 0 4px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+  .fact b{display:block;font-size:30px;font-weight:normal;color:var(--green)}
+  .fact span{font-size:16px;color:var(--muted)}
+  /* tree */
+  .tree{display:flex;flex-direction:column;gap:0;margin-top:10px}
+  .gen{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:stretch}
+  .gen .when{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);text-align:right;padding-top:16px;border-right:3px solid var(--line);padding-right:14px}
+  .gen .when b{display:block;color:var(--green);font-size:14px}
+  .couples{display:flex;flex-wrap:wrap;gap:12px;padding:10px 0}
+  .p{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:210px;flex:1 1 230px;max-width:440px}
+  .p .n{font-size:18px}
+  .p .d{font-family:Arial,sans-serif;font-size:13px;color:var(--muted)}
+  .p.main{border-left:4px solid var(--green)}
+  .p.kad{border-left:4px solid var(--gold)}
+  .p.zah{border-left:4px solid #7a9bb5}
+  .legend{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  /* stories */
+  .story{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin:0 0 18px}
+  .story .tag{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+  .story p{margin:10px 0 0}
+  .quote{border-left:3px solid var(--gold);margin:14px 0 0;padding:4px 0 4px 14px;color:#4a514d;font-style:italic}
+  .maybe{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);margin-top:10px}
+  /* timeline */
+  .tl{position:relative;margin:20px 0 0;padding-left:26px;border-left:3px solid var(--line)}
+  .tl div{position:relative;margin:0 0 18px}
+  .tl div::before{content:"";position:absolute;left:-34px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--green)}
+  .tl b{font-family:Arial,sans-serif;color:var(--green);font-size:15px;display:block}
+  .owner{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+  .owner span{background:var(--soft);border-radius:20px;padding:6px 14px;font-size:16px}
+  .owner span.arrow{background:none;padding:6px 0;color:var(--muted)}
+  /* docs */
+  .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .doc a.img{display:block;background:#e8e6de;height:200px;overflow:hidden}
+  .doc img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .doc .t{padding:14px 16px 16px;font-size:16px}
+  .doc .t b{display:block;font-size:18px;font-weight:normal;margin-bottom:4px}
+  .doc .t i{display:block;color:#4a514d;margin:6px 0}
+  .doc .src{display:block;margin-top:6px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
+  .ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;position:relative}
+  .f .ic{font-size:26px;line-height:1}
+  .f h4{font-weight:normal;font-size:19px;margin:8px 0 6px}
+  .f p{margin:0;font-size:16px}
+  .f .s{display:block;margin-top:8px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
+  .fgroup{font-family:Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:26px 0 12px}
+  .help{background:var(--green);color:#fff;border-radius:12px;padding:28px 30px}
+  .help h2{color:#fff}
+  .help ul{margin:12px 0 0;padding-left:22px}
+  .sources{font-family:Arial,sans-serif;font-size:14px;color:var(--muted)}
+  .sources li{margin-bottom:6px}
+  footer{text-align:center;color:var(--muted);font-family:Arial,sans-serif;font-size:12px;padding:40px 22px 50px}
+  @media (max-width:640px){
+    body{font-size:17px}
+    .hero h1{font-size:34px}
+    .gen{grid-template-columns:1fr;gap:0}
+    .gen .when{text-align:left;border-right:none;border-bottom:2px solid var(--line);padding:12px 0 4px}
+    .gen .when b{display:inline;margin-right:8px}
+    .story{padding:20px 18px}
+  }
