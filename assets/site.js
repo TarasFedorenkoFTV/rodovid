@@ -11,6 +11,11 @@
     { u: "nesteruky/", t: "Нестеруки й Волошини", s: "Ворона, Прикарпаття", c: "#3f2f63" },
     { u: "fedorenky/", t: "Федоренки й Бойки", s: "Федюківка, Лисянщина", c: "#1d4a5c" }
   ];
+  var EXTRA = [
+    { u: "liudy/", t: "Усі люди", s: "алфавітний покажчик", c: "#5a4a2a" },
+    { u: "khronolohiia/", t: "Хронологія роду", s: "усі дати на одній шкалі", c: "#4a3b55" },
+    { u: "dokumenty/", t: "Документи", s: "усі скани разом", c: "#3d4a52" }
+  ];
   var here = location.href.split("#")[0].replace(/index\.html$/, "");
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -34,13 +39,15 @@
   function el(tag, attrs, html) { var e = doc.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
   function btn(icon, label, cls) { var b = el("button", { type: "button", "class": "iconbtn" + (cls ? " " + cls : ""), "aria-label": label, title: label }, ICON[icon]); return b; }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var norm = function (s) { return s.toLowerCase().replace(/[ʼ'’`]/g, "").replace(/ё/g, "е"); };
+  var API = window.Rodovid = { BASE: BASE, PAGES: PAGES, el: el, esc: esc, scan: function () {} };
+  var norm = API.norm = function (s) { return s.toLowerCase().replace(/[ʼ'’`]/g, "").replace(/ё/g, "е"); };
 
   doc.addEventListener("DOMContentLoaded", function () {
     var main = doc.querySelector("main") || doc.querySelector("section");
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
-    setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars();
+    setupAnchors(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
+    doc.dispatchEvent(new Event("rodovid-ready"));
     doc.addEventListener("keydown", function (e) {
       if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(doc.activeElement.tagName) && !doc.querySelector("dialog[open]")) { e.preventDefault(); openFind(); }
     });
@@ -62,12 +69,16 @@
     var links = [].filter.call(bar.querySelectorAll('a[href^="#"]'), function (a) { return a.getAttribute("href").length > 1 && doc.getElementById(a.getAttribute("href").slice(1)); });
     if (!links.length || !("IntersectionObserver" in window)) return;
     var secs = links.map(function (a) { return doc.getElementById(a.getAttribute("href").slice(1)); });
+    // зміст збоку — на широких екранах, де біля тексту є вільне поле
+    var toc = el("nav", { "class": "toc", "aria-label": "Зміст сторінки" }, "<b>Зміст</b>");
+    var tocLinks = links.map(function (a) { var t = el("a", { href: a.getAttribute("href") }); t.textContent = a.textContent; toc.appendChild(t); return t; });
+    doc.body.appendChild(toc);
     var cur = null;
     function mark() {
       var y = window.scrollY + 90, best = null;
       secs.forEach(function (s, i) { if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
       if (best === cur) return; cur = best;
-      links.forEach(function (a, i) { if (i === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      links.concat(tocLinks).forEach(function (a, i) { if (i % links.length === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
       if (best != null) { var a = links[best]; var left = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollLeft = Math.max(0, left); }
     }
     var tick = false;
@@ -79,9 +90,11 @@
   function setupBranches() {
     var footer = doc.querySelector("footer"); if (!footer || doc.body.classList.contains("home")) return;
     var box = el("nav", { "class": "branches", "aria-label": "Інші гілки роду" });
-    var h = "<h2>Гілки роду</h2><div>";
+    var h = "<h2>Далі по сайту</h2><div>";
     PAGES.slice(1).forEach(function (p) { var is = here === BASE + p.u; h += '<a href="' + BASE + p.u + '" style="--c:' + p.c + '"' + (is ? ' class="here" aria-current="page"' : "") + ">" + p.t + "<small>" + p.s + "</small></a>"; });
-    h += '<a class="sky" href="' + BASE + 'nebo/">✦ Зоряне дерево<small>уся родина на одному небі</small></a></div>';
+    h += '<a class="sky" href="' + BASE + 'nebo/">✦ Зоряне дерево<small>уся родина на одному небі</small></a>';
+    EXTRA.forEach(function (p) { h += '<a href="' + BASE + p.u + '" style="--c:' + p.c + '">' + p.t + "<small>" + p.s + "</small></a>"; });
+    h += "</div>";
     box.innerHTML = h; footer.parentNode.insertBefore(box, footer);
   }
 
@@ -106,17 +119,83 @@
           var n = c.querySelector(".n"); if (!n) return; var k = norm(n.textContent).replace(/\s*\(.*?\)|\s*«.*?»/g, "").replace(/,.*$/, "").trim(), id = byName[k];
           if (!id || id === "-") return;
           var a = el("a", { "class": "star", href: BASE + "nebo/#" + id, title: "Показати на Зоряному дереві", "aria-label": n.textContent.trim() + " — показати на Зоряному дереві" }, "✦");
-          c.classList.add("has-star"); c.appendChild(a);
+          c.classList.add("has-star"); c.appendChild(a); c.setAttribute("data-id", id);
+          c.addEventListener("click", function (e) { if (e.target.closest("a") || String(window.getSelection())) return; location.href = a.href; });
         });
+        [].forEach.call(doc.querySelectorAll(".tree"), function (t) { treeLines(t, d.PEOPLE); });
       });
     };
     if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 1200);
   }
 
+  // лінії між батьками й дітьми в дереві по поколіннях (родинні зв'язки беремо з даних Зоряного дерева)
+  function treeLines(tree, P) {
+    var cards = {}; [].forEach.call(tree.querySelectorAll(".p[data-id]"), function (c) { cards[c.getAttribute("data-id")] = c; });
+    var pairs = []; Object.keys(cards).forEach(function (id) { (P[id].p || []).forEach(function (q) { if (cards[q]) pairs.push([id, q]); }); });
+    if (!pairs.length) return;
+    var NS = "http://www.w3.org/2000/svg", svg = doc.createElementNS(NS, "svg"); svg.setAttribute("class", "tree-lines"); svg.setAttribute("aria-hidden", "true");
+    tree.classList.add("linked"); tree.insertBefore(svg, tree.firstChild);
+    var paths = [];
+    function draw() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild); paths = [];
+      if (window.innerWidth <= 640) return;
+      var tr = tree.getBoundingClientRect(); svg.setAttribute("width", tr.width); svg.setAttribute("height", tr.height);
+      pairs.forEach(function (pr) {
+        var a = cards[pr[0]].getBoundingClientRect(), b = cards[pr[1]].getBoundingClientRect(); if (Math.abs(a.top - b.top) < 8) return;
+        var up = a.top < b.top ? a : b, dn = a.top < b.top ? b : a;
+        var x1 = up.left + up.width / 2 - tr.left, y1 = up.bottom - tr.top, x2 = dn.left + dn.width / 2 - tr.left, y2 = dn.top - tr.top, m = (y1 + y2) / 2;
+        var path = doc.createElementNS(NS, "path"); path.setAttribute("d", "M" + x1 + " " + y1 + "C" + x1 + " " + m + " " + x2 + " " + m + " " + x2 + " " + y2);
+        path.setAttribute("data-a", pr[0]); path.setAttribute("data-b", pr[1]); svg.appendChild(path); paths.push(path);
+      });
+    }
+    function light(id, on) {
+      paths.forEach(function (p) { var hit = p.getAttribute("data-a") === id || p.getAttribute("data-b") === id; p.classList.toggle("on", on && hit);
+        if (hit) { var o = cards[p.getAttribute("data-a") === id ? p.getAttribute("data-b") : p.getAttribute("data-a")]; if (o) o.classList.toggle("kin", on); } });
+      cards[id].classList.toggle("kin", on);
+    }
+    Object.keys(cards).forEach(function (id) { var c = cards[id];
+      c.addEventListener("mouseenter", function () { light(id, true); }); c.addEventListener("mouseleave", function () { light(id, false); });
+      c.addEventListener("focusin", function () { light(id, true); }); c.addEventListener("focusout", function () { light(id, false); }); });
+    draw(); if ("ResizeObserver" in window) new ResizeObserver(draw).observe(tree); else window.addEventListener("resize", draw);
+  }
+
+  // ── якорі біля заголовків: посилання на конкретне місце сторінки ──
+  function setupAnchors() {
+    var used = {}; [].forEach.call(doc.querySelectorAll("[id]"), function (e) { used[e.id] = 1; });
+    [].forEach.call(doc.querySelectorAll("section h2, .story h3, .fam h3"), function (h) {
+      var id = h.id;
+      if (!id && h.tagName === "H2") { var sec = h.closest("section[id]"); if (sec && sec.querySelector("h2") === h) id = sec.id; }
+      if (!id) { id = h.textContent.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60); if (!id || used[id]) return; used[id] = 1; h.id = id; }
+      var a = el("a", { "class": "hx", href: "#" + id, title: "Посилання на це місце", "aria-label": "Посилання на це місце: " + h.textContent.trim() });
+      a.addEventListener("click", function () { var url = location.href.split("#")[0] + "#" + encodeURIComponent(id); if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { a.classList.add("ok"); setTimeout(function () { a.classList.remove("ok"); }, 1500); }, function () {}); });
+      h.appendChild(a);
+    });
+    var want = decodeURIComponent(location.hash.slice(1)); // якір, створений щойно: браузер його ще не знав
+    if (want && doc.getElementById(want) && !used[want + "!"]) setTimeout(function () { var t = doc.getElementById(want); if (t) t.scrollIntoView(); }, 60);
+  }
+
+  // ── довгі списки родин: показуємо перші, решту розгортаємо кнопкою ──
+  function setupFold() {
+    [].forEach.call(doc.querySelectorAll("section"), function (sec) {
+      var fams = [].filter.call(sec.querySelectorAll(".fam"), function (f) { return f.parentNode === sec.querySelector(".fam").parentNode; });
+      if (fams.length < 5) return;
+      var rest = fams.slice(3), box = el("div", { "class": "fold" }); rest[0].parentNode.insertBefore(box, rest[0]); rest.forEach(function (f) { box.appendChild(f); });
+      var b = el("button", { type: "button", "class": "foldbtn" }); b.textContent = "Показати всі родини (ще " + rest.length + ")";
+      box.parentNode.insertBefore(b, box);
+      function open() { box.removeAttribute("hidden"); b.remove(); }
+      var h = decodeURIComponent(location.hash.slice(1)), t = h && doc.getElementById(h);
+      if (t && box.contains(t)) return open();
+      box.setAttribute("hidden", "until-found"); box.addEventListener("beforematch", open); b.addEventListener("click", open);
+      window.addEventListener("hashchange", function () { var x = doc.getElementById(decodeURIComponent(location.hash.slice(1))); if (x && box.contains(x) && box.hasAttribute("hidden")) { open(); x.scrollIntoView(); } });
+      window.addEventListener("beforeprint", function () { if (box.hasAttribute("hidden")) open(); });
+    });
+  }
+
   // ── перегляд сканів і фото на весь екран ──
   function setupLightbox() {
     var items = [];
-    [].forEach.call(doc.querySelectorAll("main img, section img"), function (img) {
+    function scan() { [].forEach.call(doc.querySelectorAll("main img, section img"), function (img) {
+      if (img.__lb) return; img.__lb = 1;
       var a = img.closest("a"), src;
       if (a) { if (!/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(a.getAttribute("href") || "")) return; src = a.href; } else src = img.currentSrc || img.src;
       var it = { src: src, img: img, trigger: a || img };
@@ -125,8 +204,8 @@
       else a.removeAttribute("target");
       it.trigger.addEventListener("click", function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); open(items.indexOf(it)); });
       if (!a) img.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(items.indexOf(it)); } });
-    });
-    if (!items.length) return;
+    }); items = items.filter(function (it) { return doc.body.contains(it.img); }); }
+    scan(); API.scan = scan;
 
     var dlg = el("dialog", { "class": "lb", "aria-label": "Перегляд зображення" });
     var bar = el("div", { "class": "lb-bar" }), count = el("span", {}), sp = el("span", { "class": "sp" });
@@ -195,19 +274,25 @@
     window.addEventListener("resize", function () { if (dlg.open && zoom > 1) setZoom(1); });
   }
 
+  API.loadData = loadData;
+  // сторінки гілок як документи (для пошуку, хронології, галереї) — вантажимо один раз
+  var docsP = null;
+  API.loadPages = function () {
+    if (!docsP) docsP = Promise.all(PAGES.map(function (p) { var url = BASE + p.u;
+      return (url === here ? Promise.resolve(doc) : fetch(url).then(function (r) { return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); }))
+        .then(function (d) { return { p: p, url: url, doc: d }; }, function () { return null; }); })).then(function (a) { return a.filter(Boolean); });
+    return docsP;
+  };
   // ── пошук по всіх сторінках і по людях із Зоряного дерева ──
   var find = null, indexP = null;
   function buildIndex() {
     if (indexP) return indexP;
-    var pages = PAGES.map(function (p) {
-      var url = BASE + p.u;
-      var get = url === here ? Promise.resolve(doc) : fetch(url).then(function (r) { return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); });
-      return get.then(function (d) {
-        var out = [];
+    var pages = API.loadPages().then(function (list) { return list.map(function (pg) {
+        var p = pg.p, url = pg.url, d = pg.doc, out = [];
         [].forEach.call(d.querySelectorAll("section, main > .wrap, header.hero"), function (sec) {
           var h2 = sec.querySelector("h2"), st = h2 ? h2.textContent.trim() : "";
           [].forEach.call(sec.querySelectorAll("h2,h3,h4,p,li,.p,.doc .t,.fact,.tl > div,figcaption,.card .place"), function (b) {
-            if (b.closest("dialog,nav,script,style")) return;
+            if (b.closest("dialog,nav,script,style,#app")) return;
             if (b.matches("p,li") && b.closest(".p,.doc .t,.fact")) return;
             var t = (b.matches(".p,.doc .t,.fact") ? [].map.call(b.childNodes, function (n) { return n.textContent; }).join(" ") : b.textContent).replace(/✦/g, "").replace(/\s+/g, " ").trim(); if (t.length < 3) return;
             var own = b.closest("[id]"); var id = own && own !== d.body && own.id !== "zmist" ? own.id : "";
@@ -215,9 +300,8 @@
           });
         });
         return out;
-      }).catch(function () { return []; });
-    });
-    indexP = Promise.all(pages.concat([loadData()])).then(function (r) { var d = r.pop(); return { blocks: [].concat.apply([], r), people: d.PEOPLE, fams: d.FAMS }; });
+      }); });
+    indexP = Promise.all([pages, loadData()]).then(function (r) { var d = r[1]; return { blocks: [].concat.apply([], r[0]), people: d.PEOPLE, fams: d.FAMS }; });
     return indexP;
   }
   function openFind() {
