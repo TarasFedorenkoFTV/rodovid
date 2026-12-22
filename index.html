@@ -5,44 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Родовід нашої родини</title>
-<style>
-  :root { --green:#1f4d3f; --ink:#22302b; --muted:#5f6d67; --line:#d8ddd8; --bg:#f7f6f1; --card:#ffffff; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family: Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); line-height:1.55; }
-  header { background:var(--green); color:#fff; padding:56px 24px 44px; }
-  .wrap { max-width:920px; margin:0 auto; }
-  header small { letter-spacing:.12em; text-transform:uppercase; font-family: Arial, sans-serif; font-size:12px; opacity:.85; }
-  header h1 { font-size:44px; margin:10px 0 12px; font-weight:normal; }
-  header p { margin:0; max-width:640px; opacity:.92; font-size:18px; }
-  main { padding:36px 24px 60px; }
-  h2 { font-weight:normal; font-size:26px; margin:0 0 18px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:22px; display:flex; flex-direction:column; }
-  .card h3 { margin:0 0 4px; font-size:22px; font-weight:normal; }
-  .card .place { font-family: Arial, sans-serif; font-size:13px; color:var(--muted); margin-bottom:12px; }
-  .card p { margin:0 0 16px; font-size:16px; flex:1; }
-  .status { font-family: Arial, sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-  .ready .status { color:var(--green); font-weight:bold; }
-  .soon { opacity:.75; }
-  .soon .status { color:var(--muted); }
-  .links a { display:inline-block; margin:0 14px 6px 0; color:var(--green); font-family: Arial, sans-serif; font-size:14px; }
-  .note { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:15px; }
-  footer { text-align:center; color:var(--muted); font-family: Arial, sans-serif; font-size:12px; padding:0 24px 40px; }
-</style>
+<meta name="theme-color" content="#1f4d3f">
+<link rel="stylesheet" href="assets/site.css?v=2">
+<script src="assets/site.js?v=2"></script>
 </head>
-<body>
-<header>
+<body class="home">
+<nav class="top"><div class="wrap">
+  <a class="home" href="./">Родовід</a>
+  <a href="chekany/">Чекани й Кадуки</a>
+  <a href="nesteruky/">Нестеруки й Волошини</a>
+  <a href="fedorenky/">Федоренки й Бойки</a>
+  <a href="nebo/">✦ Зоряне дерево</a>
+</div></nav>
+<header class="hero">
   <div class="wrap">
     <small>Родинне дослідження</small>
     <h1>Родовід нашої родини</h1>
     <p>Звідки ми, хто були наші прадіди й прабабусі, де жили й чим займалися. Кожна гілка — окремий розділ з документами, деревом і джерелами.</p>
+    <button type="button" class="findbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>Знайти людину, село чи рік…</button>
   </div>
 </header>
 <main>
   <div class="wrap">
-    <a href="nebo/" style="display:block;text-decoration:none;margin:0 0 28px;padding:26px 28px;border-radius:16px;color:#eef1ff;background:radial-gradient(ellipse at 20% 30%,rgba(120,90,200,.55),transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(40,110,170,.5),transparent 60%),#070a1c;box-shadow:0 10px 40px rgba(10,10,40,.35)">
-      <div style="font-family:Georgia,serif;font-size:26px;color:#ffd98a;text-shadow:0 0 20px rgba(255,217,138,.5)">✦ Зоряне дерево роду</div>
-      <div style="font-family:Arial,sans-serif;font-size:15px;margin-top:6px;color:#c9d0f0">Уся родина на одному небі: 241 людина, десять поколінь, фото й історії — натисніть на будь-яку зорю.</div>
+    <a class="sky-card" href="nebo/">
+      <div class="st">✦ Зоряне дерево роду</div>
+      <div class="sd">Уся родина на одному небі: 241 людина, десять поколінь, фото й історії — натисніть на будь-яку зорю.</div>
     </a>
     <h2>Гілки роду</h2>
     <div class="grid">

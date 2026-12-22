@@ -1,81 +1,262 @@
-/* Спільні стилі всіх сторінок «Родоводу». Колір гілки задає кожна сторінка у своєму <head>. */
-  :root{--green:#1f4d3f;--green2:#2f6b58;--ink:#22302b;--muted:#5f6d67;--line:#dfe3de;--bg:#f7f6f1;--card:#fff;--gold:#a8853a;--soft:#eef2ee}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:18px}
-  a{color:var(--green2)}
-  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
-  nav.top{position:sticky;top:0;z-index:5;background:rgba(247,246,241,.95);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);font-family:Arial,sans-serif;font-size:14px}
-  nav.top .wrap{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-top:10px;padding-bottom:10px}
-  nav.top a{text-decoration:none;color:var(--ink)}
-  nav.top a.home{color:var(--green);font-weight:bold}
-  header.hero{background:var(--green);color:#fff;padding:54px 0 46px}
-  .hero small{letter-spacing:.14em;text-transform:uppercase;font-family:Arial,sans-serif;font-size:12px;opacity:.85}
-  .hero h1{font-size:46px;line-height:1.15;margin:10px 0 12px;font-weight:normal}
-  .hero p{margin:0;max-width:680px;font-size:19px;opacity:.93}
-  section{padding:46px 0 10px}
-  h2{font-weight:normal;font-size:31px;margin:0 0 6px}
-  .lead{color:var(--muted);margin:0 0 24px;font-size:17px}
-  h3{font-weight:normal;font-size:23px;margin:0 0 4px}
-  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px}
-  .fact{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
-  .fact b{display:block;font-size:30px;font-weight:normal;color:var(--green)}
-  .fact span{font-size:16px;color:var(--muted)}
-  /* tree */
-  .tree{display:flex;flex-direction:column;gap:0;margin-top:10px}
-  .gen{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:stretch}
-  .gen .when{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);text-align:right;padding-top:16px;border-right:3px solid var(--line);padding-right:14px}
-  .gen .when b{display:block;color:var(--green);font-size:14px}
-  .couples{display:flex;flex-wrap:wrap;gap:12px;padding:10px 0}
-  .p{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:210px;flex:1 1 230px;max-width:440px}
-  .p .n{font-size:18px}
-  .p .d{font-family:Arial,sans-serif;font-size:13px;color:var(--muted)}
-  .p.main{border-left:4px solid var(--green)}
-  .p.kad{border-left:4px solid var(--gold)}
-  .p.zah{border-left:4px solid #7a9bb5}
-  .legend{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-  /* stories */
-  .story{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin:0 0 18px}
-  .story .tag{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
-  .story p{margin:10px 0 0}
-  .quote{border-left:3px solid var(--gold);margin:14px 0 0;padding:4px 0 4px 14px;color:#4a514d;font-style:italic}
-  .maybe{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);margin-top:10px}
-  /* timeline */
-  .tl{position:relative;margin:20px 0 0;padding-left:26px;border-left:3px solid var(--line)}
-  .tl div{position:relative;margin:0 0 18px}
-  .tl div::before{content:"";position:absolute;left:-34px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--green)}
-  .tl b{font-family:Arial,sans-serif;color:var(--green);font-size:15px;display:block}
-  .owner{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
-  .owner span{background:var(--soft);border-radius:20px;padding:6px 14px;font-size:16px}
-  .owner span.arrow{background:none;padding:6px 0;color:var(--muted)}
-  /* docs */
-  .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-  .doc a.img{display:block;background:#e8e6de;height:200px;overflow:hidden}
-  .doc img{width:100%;height:100%;object-fit:cover;object-position:top}
-  .doc .t{padding:14px 16px 16px;font-size:16px}
-  .doc .t b{display:block;font-size:18px;font-weight:normal;margin-bottom:4px}
-  .doc .t i{display:block;color:#4a514d;margin:6px 0}
-  .doc .src{display:block;margin-top:6px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
-  .ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
-  .f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;position:relative}
-  .f .ic{font-size:26px;line-height:1}
-  .f h4{font-weight:normal;font-size:19px;margin:8px 0 6px}
-  .f p{margin:0;font-size:16px}
-  .f .s{display:block;margin-top:8px;font-family:Arial,sans-serif;font-size:12px;color:var(--muted)}
-  .fgroup{font-family:Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:26px 0 12px}
-  .help{background:var(--green);color:#fff;border-radius:12px;padding:28px 30px}
-  .help h2{color:#fff}
-  .help ul{margin:12px 0 0;padding-left:22px}
-  .sources{font-family:Arial,sans-serif;font-size:14px;color:var(--muted)}
-  .sources li{margin-bottom:6px}
-  footer{text-align:center;color:var(--muted);font-family:Arial,sans-serif;font-size:12px;padding:40px 22px 50px}
-  @media (max-width:640px){
-    body{font-size:17px}
-    .hero h1{font-size:34px}
-    .gen{grid-template-columns:1fr;gap:0}
-    .gen .when{text-align:left;border-right:none;border-bottom:2px solid var(--line);padding:12px 0 4px}
-    .gen .when b{display:inline;margin-right:8px}
-    .story{padding:20px 18px}
-  }
+/* Спільні стилі всіх сторінок «Родоводу».
+   Колір гілки кожна сторінка задає у своєму <head>: :root{--b1:…;--b2:…}
+   Тут лише вигляд; тексти й факти живуть у HTML-файлах розділів. */
+
+:root{
+  --b1:#1f4d3f; --b2:#2f6b58;                 /* колір гілки: темний і світліший */
+  --green:var(--b1); --green2:var(--b2);       /* старі назви — їх уживає розмітка */
+  --hero:var(--b1);
+  --ink:#22302b; --muted:#56635d; --line:#dcdfd8; --bg:#f7f6f1; --card:#fff;
+  --gold:#8f6f2c; --soft:#edf1ec; --quote:#434a46; --thumb:#e8e6de;
+  --navbg:rgba(247,246,241,.94); --shadow:0 1px 2px rgba(30,40,35,.05),0 8px 24px rgba(30,40,35,.06);
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --green:color-mix(in srgb,var(--b2) 48%,#fff); --green2:color-mix(in srgb,var(--b2) 42%,#fff);
+  --hero:color-mix(in srgb,var(--b1) 78%,#000);
+  --ink:#e7e4db; --muted:#a4aca6; --line:#32393c; --bg:#131618; --card:#1b1f22;
+  --gold:#d6b267; --soft:#262c2f; --quote:#c9cdc6; --thumb:#24292c;
+  --navbg:rgba(19,22,24,.92); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--serif);color:var(--ink);background:var(--bg);line-height:1.65;font-size:19px;overflow-wrap:break-word}
+a{color:var(--green2);text-underline-offset:.15em;text-decoration-thickness:.06em}
+a:hover{text-decoration-thickness:.12em}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+[id]{scroll-margin-top:64px}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-999px;top:0;background:var(--card);color:var(--ink);padding:10px 16px;z-index:50;font-family:var(--sans);border-radius:0 0 8px 0}
+.skip:focus{left:0}
+
+/* ── верхнє меню ── */
+nav.top{position:sticky;top:0;z-index:20;background:var(--navbg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-family:var(--sans);font-size:15px}
+nav.top .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;padding-top:7px;padding-bottom:7px;scrollbar-width:none;-ms-overflow-style:none}
+nav.top .wrap::-webkit-scrollbar{display:none}
+nav.top a{text-decoration:none;color:var(--ink);padding:7px 11px;border-radius:999px;flex:none;transition:background .15s}
+nav.top a:hover{background:var(--soft)}
+nav.top a.home{color:var(--green);font-weight:700;padding-left:4px}
+nav.top a[aria-current="true"]{background:var(--green);color:var(--bg)}
+html[data-theme="dark"] nav.top a[aria-current="true"]{color:#101314}
+.navtools{position:sticky;right:-22px;margin-left:auto;margin-right:-22px;display:flex;gap:2px;flex:none;padding:0 12px 0 26px;background:linear-gradient(90deg,transparent,var(--bg) 22px)}
+.iconbtn{appearance:none;border:0;background:none;color:var(--ink);width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font:inherit}
+.iconbtn:hover{background:var(--soft)}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── шапка ── */
+header.hero{position:relative;background:var(--hero);color:#fff;padding:58px 0 54px;
+  background-image:radial-gradient(ellipse at 85% -10%,rgba(255,255,255,.13),transparent 55%),radial-gradient(ellipse at 0% 120%,rgba(0,0,0,.22),transparent 60%)}
+header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;opacity:.55;
+  background:linear-gradient(135deg,#d9b76a 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(225deg,#d9b76a 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(315deg,#d9b76a 25%,transparent 25%) 0 0/20px 20px,linear-gradient(45deg,#d9b76a 25%,transparent 25%) 0 0/20px 20px}
+.hero small{letter-spacing:.14em;text-transform:uppercase;font-family:var(--sans);font-size:12.5px;opacity:.88}
+.hero h1{font-size:clamp(34px,6vw,50px);line-height:1.12;margin:10px 0 14px;font-weight:normal;text-wrap:balance}
+.hero p{margin:0;max-width:680px;font-size:clamp(18px,2.2vw,20px);opacity:.94;text-wrap:pretty}
+
+/* ── розділи ── */
+section{padding:52px 0 8px}
+h2{font-weight:normal;font-size:clamp(27px,4vw,33px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h2::after{content:"";display:block;width:54px;height:3px;border-radius:2px;background:var(--gold);margin-top:10px;opacity:.8}
+.help h2::after{background:rgba(255,255,255,.55)}
+.lead{color:var(--muted);margin:0 0 24px;font-size:17.5px}
+h3{font-weight:normal;font-size:23px;line-height:1.25;margin:0 0 4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:26px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.fact b{display:block;font-size:30px;line-height:1.2;font-weight:normal;color:var(--green);margin-bottom:4px}
+.fact span{font-size:16px;line-height:1.45;color:var(--muted);display:block}
+
+/* ── дерево по поколіннях ── */
+.tree{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.gen{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:stretch}
+.gen .when{position:relative;font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--muted);text-align:right;padding-top:18px;border-right:3px solid var(--line);padding-right:16px}
+.gen .when::after{content:"";position:absolute;right:-8px;top:22px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--green)}
+.gen .when b{display:block;color:var(--green);font-size:14.5px}
+.couples{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0}
+.p{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:210px;flex:1 1 230px;max-width:440px}
+.p .n{font-size:18px;line-height:1.3}
+.p .d{font-family:var(--sans);font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:3px}
+.p.main{border-left:4px solid var(--green)}
+.p.kad{border-left:4px solid var(--gold)}
+.p.zah{border-left:4px solid #7a9bb5}
+.p.has-star{padding-right:40px}
+.p .star{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--gold);font-size:15px;line-height:1}
+.p .star:hover{background:var(--soft)}
+.legend{font-family:var(--sans);font-size:13.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ── історії ── */
+.story{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px;margin:0 0 18px;box-shadow:var(--shadow)}
+.story .tag{font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.story p{margin:12px 0 0}
+.quote{border-left:3px solid var(--gold);margin:14px 0 0;padding:4px 0 4px 16px;color:var(--quote);font-style:italic}
+.maybe{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--muted);margin-top:12px}
+
+/* ── хронологія ── */
+.tl{position:relative;margin:20px 0 0;padding-left:26px;border-left:3px solid var(--line)}
+.tl div{position:relative;margin:0 0 18px}
+.tl div::before{content:"";position:absolute;left:-36px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--green)}
+.tl b{font-family:var(--sans);color:var(--green);font-size:15px;display:block}
+.owner{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.owner span{background:var(--soft);border-radius:20px;padding:6px 14px;font-size:16px}
+.owner span.arrow{background:none;padding:6px 0;color:var(--muted)}
+
+/* ── документи ── */
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.doc a.img{position:relative;display:block;background:var(--thumb);height:210px;overflow:hidden}
+.doc img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .35s}
+.doc a.img:hover img{transform:scale(1.04)}
+.js .doc a.img::after{content:"";position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(20,24,22,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.5-4.5M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center/20px no-repeat}
+.doc .t{padding:14px 16px 16px;font-size:16px;line-height:1.5}
+.doc .t b{display:block;font-size:18px;line-height:1.3;font-weight:normal;margin-bottom:4px}
+.doc .t i{display:block;color:var(--quote);margin:6px 0}
+.doc .src{display:block;margin-top:8px;font-family:var(--sans);font-size:12.5px;line-height:1.4;color:var(--muted)}
+.js .zoomable{cursor:zoom-in}
+
+/* ── цікаві факти ── */
+.ff{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative}
+.f .ic{font-size:26px;line-height:1}
+.f h4{font-weight:normal;font-size:19px;line-height:1.3;margin:8px 0 6px}
+.f p{margin:0;font-size:16px;line-height:1.55}
+.f .s{display:block;margin-top:8px;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+.fgroup{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:26px 0 12px}
+
+/* ── рідня (картки родин) ── */
+.fam{box-shadow:var(--shadow)}
+html[data-theme="dark"] .fam .ph figcaption,html[data-theme="dark"] .fam .sp{color:var(--muted)}
+html[data-theme="dark"] [style*="color:#5f6d67"],html[data-theme="dark"] [style*="color:#6b5d4b"]{color:var(--muted)!important}
+
+.help{background:var(--hero);color:#fff;border-radius:16px;padding:28px 30px}
+.help h2{color:#fff}
+.help a{color:#fff}
+.help ul{margin:12px 0 0;padding-left:22px}
+.sources{font-family:var(--sans);font-size:14.5px;line-height:1.55;color:var(--muted)}
+.sources li{margin-bottom:6px}
+footer{text-align:center;color:var(--muted);font-family:var(--sans);font-size:13px;padding:40px 22px 50px}
+
+/* ── перехід між гілками внизу сторінки ── */
+.branches{max-width:920px;margin:56px auto 0;padding:0 22px;font-family:var(--sans)}
+.branches h2{font-family:var(--serif)}
+.branches div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.branches a{display:block;text-decoration:none;color:#fff;border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.3;background:var(--c)}
+.branches a small{display:block;opacity:.85;font-size:13px;margin-top:3px}
+.branches a.here{outline:2px solid var(--gold);outline-offset:2px}
+.branches a.sky{background:radial-gradient(ellipse at 20% 30%,rgba(120,90,200,.55),transparent 60%),#070a1c;color:#ffd98a}
+
+.totop{position:fixed;right:16px;bottom:16px;z-index:15;width:46px;height:46px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s}
+.totop.on{opacity:1;pointer-events:auto}
+
+/* ── головна сторінка ── */
+.home main{padding:36px 0 30px}
+.home h2{margin-bottom:22px}
+.findbtn{appearance:none;display:flex;align-items:center;gap:10px;width:100%;max-width:520px;margin-top:26px;padding:13px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:16px var(--sans);cursor:pointer;text-align:left}
+.findbtn:hover{background:rgba(255,255,255,.2)}
+.findbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+.sky-card{display:block;text-decoration:none;margin:0 0 34px;padding:28px 30px;border-radius:18px;color:#eef1ff;background:radial-gradient(ellipse at 20% 30%,rgba(120,90,200,.55),transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(40,110,170,.5),transparent 60%),#070a1c;box-shadow:0 10px 40px rgba(10,10,40,.35);transition:transform .2s,box-shadow .2s}
+.sky-card:hover{transform:translateY(-2px);box-shadow:0 14px 46px rgba(10,10,40,.45)}
+.sky-card .st{font-family:var(--serif);font-size:clamp(23px,4vw,28px);color:#ffd98a;text-shadow:0 0 20px rgba(255,217,138,.5)}
+.sky-card .sd{font-family:var(--sans);font-size:15.5px;line-height:1.5;margin-top:6px;color:#d3d9f5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,var(--b1));border-radius:12px;padding:22px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.card:has(a[href^="chekany"]){--c:#1f4d3f;--k:#2f6b58}
+.card:has(a[href^="nesteruky"]){--c:#3f2f63;--k:#5b4690}
+.card:has(a[href^="fedorenky"]){--c:#1d4a5c;--k:#2b6a82}
+html[data-theme="dark"] .card{--c2:color-mix(in srgb,var(--k,var(--b2)) 45%,#fff)}
+.card h3{margin:0 0 4px;font-size:23px}
+.card .place{font-family:var(--sans);font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.card p{margin:0 0 16px;font-size:16.5px;line-height:1.55;flex:1}
+.status{font-family:var(--sans);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.ready .status{color:var(--c2,var(--c,var(--green)));font-weight:bold}
+.soon{opacity:.75}
+.soon .status{color:var(--muted)}
+.links a{display:inline-block;margin:0 14px 6px 0;color:var(--c2,var(--k,var(--green2)));font-family:var(--sans);font-size:15px;padding:4px 0}
+.links a:first-child{font-weight:600}
+.note{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:16.5px}
+
+/* ── вікна: перегляд сканів і пошук ── */
+dialog.lb,dialog.find{border:0;padding:0;color:#f1efe8;font-family:var(--sans)}
+dialog.lb{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;background:#0d0f10;display:none;flex-direction:column;overflow:hidden}
+dialog.lb[open]{display:flex}
+dialog::backdrop{background:rgba(8,10,12,.6)}
+.lb-bar{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 16px;font-size:14px;color:#c9c7bf;flex:none}
+.lb-bar .sp{flex:1}
+.lb .iconbtn{color:#f1efe8;width:44px;height:44px}
+.lb .iconbtn:hover{background:rgba(255,255,255,.12)}
+.lb-stage{position:relative;flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain}
+.lb-stage img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none;-webkit-user-drag:none;flex:none}
+.lb-stage.zoomed img{max-width:none;max-height:none;cursor:grab}
+.lb-stage.zoomed.grabbing img{cursor:grabbing}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(20,24,22,.6)!important}
+.lb-prev{left:8px}.lb-next{right:8px}
+.lb-cap{flex:none;max-height:32vh;overflow:auto;padding:12px 18px 16px;font-size:15px;line-height:1.5;background:#15181a;border-top:1px solid #2a2f31}
+.lb-cap>div{max-width:820px;margin:0 auto}
+.lb-cap b{display:block;font-family:var(--serif);font-weight:normal;font-size:18px;color:#fff;margin-bottom:2px}
+.lb-cap i{display:block;margin:4px 0;color:#d8d5cb}
+.lb-cap .src{display:block;margin-top:4px;font-size:12.5px;color:#a9a79f}
+.lb-wrap{position:relative;flex:1;min-height:0;display:flex}
+
+dialog.find{width:min(680px,calc(100vw - 20px));max-height:min(80vh,720px);margin:8vh auto auto;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;display:none;flex-direction:column}
+dialog.find[open]{display:flex}
+.find-top{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.find-top svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;flex:none}
+.find-top .iconbtn svg{stroke:currentColor}
+.find-top input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:18px var(--sans);padding:8px 6px}
+.find-res{overflow:auto;padding:6px 8px 12px;overscroll-behavior:contain}
+.find-res h5{margin:14px 10px 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.find-res a{display:block;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:15.5px;line-height:1.4}
+.find-res a:hover,.find-res a.on{background:var(--soft)}
+.find-res a small{display:block;color:var(--muted);font-size:13px}
+.find-res mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.find-res .hintline{padding:18px 12px;color:var(--muted);font-size:15px}
+::target-text{background:color-mix(in srgb,var(--gold) 45%,transparent)}
+
+@media (max-width:640px){
+  body{font-size:17.5px;line-height:1.62}
+  .wrap{padding:0 18px}
+  header.hero{padding:40px 0 40px}
+  section{padding:40px 0 6px}
+  .gen{grid-template-columns:1fr;gap:0}
+  .gen .when{text-align:left;border-right:none;border-bottom:2px solid var(--line);padding:14px 0 5px}
+  .gen .when::after{display:none}
+  .gen .when b{display:inline;margin-right:8px}
+  .p{min-width:0;flex-basis:100%;max-width:none}
+  .story{padding:20px 18px;border-radius:12px}
+  .help{padding:22px 20px}
+  .docs{grid-template-columns:1fr 1fr;gap:12px}
+  .doc a.img{height:150px}
+  .doc .t{padding:10px 12px 12px;font-size:14.5px}
+  .doc .t b{font-size:16px}
+  .navtools{right:-18px;margin-right:-18px}
+  .lb-nav{top:auto;bottom:8px;transform:none}
+  .lb-cap{max-height:38vh;font-size:14.5px}
+  dialog.find{margin-top:10px;max-height:calc(100dvh - 20px)}
+}
+@media (max-width:380px){.docs{grid-template-columns:1fr}.doc a.img{height:190px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ── друк ── */
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#333;--line:#bbb;--shadow:none}
+  body{font-size:11.5pt;line-height:1.45;background:#fff}
+  nav.top,.totop,.branches,dialog,.skip,.findbtn,.p .star,.sky-card{display:none!important}
+  header.hero{background:none!important;color:#000;padding:0 0 8pt;border-bottom:2pt solid #000}
+  header.hero::after{display:none}
+  .hero h1{font-size:26pt}
+  .wrap{max-width:none;padding:0}
+  section{padding:16pt 0 0}
+  h2{font-size:18pt;break-after:avoid}
+  h3,h4{break-after:avoid}
+  .story,.fam,.f,.fact,.doc,.p,.card,.tl div{break-inside:avoid;box-shadow:none}
+  .help{background:none!important;color:#000;border:1pt solid #000}
+  .help h2,.help a{color:#000}
+  .docs{grid-template-columns:1fr 1fr 1fr}
+  .doc a.img{height:auto;max-height:150pt}
+  .doc a.img::after{display:none}
+  a{color:#000;text-decoration:none}
+  img{break-inside:avoid}
+}
