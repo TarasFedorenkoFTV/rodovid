@@ -47,6 +47,8 @@
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
     setupAnchors(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
+    // перед друком довантажуємо «ледачі» картинки, щоб вони потрапили на папір
+    window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
     doc.dispatchEvent(new Event("rodovid-ready"));
     doc.addEventListener("keydown", function (e) {
       if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(doc.activeElement.tagName) && !doc.querySelector("dialog[open]")) { e.preventDefault(); openFind(); }

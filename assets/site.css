@@ -7,7 +7,7 @@
   --green:var(--b1); --green2:var(--b2);       /* старі назви — їх уживає розмітка */
   --hero:var(--b1);
   --ink:#22302b; --muted:#56635d; --line:#dcdfd8; --bg:#f7f6f1; --card:#fff;
-  --gold:#8f6f2c; --soft:#edf1ec; --quote:#434a46; --thumb:#e8e6de;
+  --gold:#836527; --soft:#edf1ec; --quote:#434a46; --thumb:#e8e6de;
   --navbg:rgba(247,246,241,.94); --shadow:0 1px 2px rgba(30,40,35,.05),0 8px 24px rgba(30,40,35,.06);
   --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -318,11 +318,19 @@ dialog.find[open]{display:flex}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
 /* ── друк ── */
+@page{margin:16mm 15mm}
 @media print{
   :root{--bg:#fff;--card:#fff;--ink:#000;--muted:#333;--line:#bbb;--shadow:none}
   body{font-size:11.5pt;line-height:1.45;background:#fff}
-  nav.top,.totop,.branches,dialog,.skip,.findbtn,.p .star,.sky-card{display:none!important}
-  header.hero{background:none!important;color:#000;padding:0 0 8pt;border-bottom:2pt solid #000}
+  nav.top,.totop,.branches,dialog,.skip,.findbtn,.p .star,.sky-card,.toc,.hx,.foldbtn,.tree-lines,.chips,.filterbox,.count{display:none!important}
+  .fold[hidden]{display:block!important;content-visibility:visible!important}
+  /* друк «книжкою»: титульна сторінка, кожен великий розділ із нової сторінки */
+  header.hero{background:none!important;color:#000;padding:32vh 0 0;text-align:center;break-after:page}
+  .hero p{margin:0 auto}
+  main section[id],body>section[id]{break-before:page}
+  .doc img{height:auto;object-fit:contain}
+  .p.has-star{padding-right:14px}
+  footer{padding-top:20pt}
   header.hero::after{display:none}
   .hero h1{font-size:26pt}
   .wrap{max-width:none;padding:0}
@@ -333,7 +341,7 @@ dialog.find[open]{display:flex}
   .help{background:none!important;color:#000;border:1pt solid #000}
   .help h2,.help a{color:#000}
   .docs{grid-template-columns:1fr 1fr 1fr}
-  .doc a.img{height:auto;max-height:150pt}
+  .doc a.img{height:auto;max-height:none;background:none}
   .doc a.img::after{display:none}
   a{color:#000;text-decoration:none}
   img{break-inside:avoid}
