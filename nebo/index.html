@@ -16,7 +16,7 @@
   #top>*{pointer-events:auto}
   .brand{display:flex;flex-direction:column;margin-right:6px;text-shadow:0 0 18px rgba(255,217,138,.45)}
   .brand b{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:600;letter-spacing:.02em;color:var(--gold)}
-  .brand a{font-size:12px;color:var(--muted);text-decoration:none}
+  .brand a{font-size:13px;color:#c5cdee;text-decoration:none;padding:2px 0}
   .brand a:hover{color:#fff}
   .btn{background:var(--glass);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.2s;white-space:nowrap}
   .btn:hover{border-color:rgba(255,217,138,.6);box-shadow:0 0 18px rgba(255,217,138,.25)}
@@ -34,10 +34,23 @@
   .chip{display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(8px);color:var(--text)}
   .chip.on{border-color:rgba(255,255,255,.55)}
   .chip i{font-style:normal;font-size:12px}
-  #hint{position:fixed;z-index:4;left:50%;bottom:58px;transform:translateX(-50%);color:var(--muted);font-size:13px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center}
+  #hint{position:fixed;z-index:4;left:50%;bottom:62px;transform:translateX(-50%);color:#dfe4fb;background:rgba(10,13,30,.82);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:13.5px;line-height:1.45;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center;max-width:92%}
+  #zoom{right:14px;bottom:62px;display:flex;flex-direction:column;gap:6px}
+  #zoom .btn{width:44px;height:44px;padding:0;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
+  body.pan #zoom{right:414px;bottom:112px}
+  #list{top:0;left:0;height:100%;width:340px;max-width:100%;background:linear-gradient(180deg,rgba(16,20,46,.96),rgba(8,10,26,.97));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:16px 12px 40px;z-index:7;visibility:hidden}
+  #list.open{transform:none;visibility:visible}
+  #list h3{font-family:Georgia,serif;font-size:20px;font-weight:600;color:var(--gold);margin:4px 44px 4px 8px}
+  #list p{margin:0 8px 10px;color:var(--muted);font-size:13px}
+  #list h4{margin:16px 8px 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+  #list button.row{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:15px;line-height:1.35;padding:8px;border-radius:10px;cursor:pointer}
+  #list button.row:hover,#list button.row:focus-visible{background:rgba(255,255,255,.08);outline:none}
+  #list button.row small{color:var(--muted);font-size:12.5px;margin-left:auto;text-align:right;flex:none;max-width:45%}
+  #listClose{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;width:44px;height:44px}
+  .btn:focus-visible,#q:focus-visible,.chip:focus-visible,#close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   #panel{top:0;right:0;height:100%;width:400px;max-width:100%;background:linear-gradient(180deg,rgba(16,20,46,.9),rgba(8,10,26,.94));border-left:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:22px 22px 40px}
   #panel.open{transform:none}
-  #close{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer}
+  #close{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer;width:44px;height:44px}
   .ph{width:120px;height:140px;border-radius:14px;object-fit:cover;border:1px solid var(--line);box-shadow:0 0 30px rgba(255,217,138,.18);display:block;margin:4px 0 14px}
   #panel h2{font-family:Georgia,serif;font-weight:600;font-size:24px;margin:6px 30px 4px 0;line-height:1.2}
   .dates{color:var(--muted);font-size:14px;margin-bottom:10px}
@@ -45,12 +58,12 @@
   .tag{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
   .tag.war{border-color:#ff6b6b;color:#ffb0b0}.tag.rep{border-color:#9aa3b5;color:#d4d9e6}.tag.hol{border-color:#c9b07a;color:#e8d6ad}.tag.dash{border-style:dashed;color:var(--muted)}
   .facts{margin:0;padding:0;list-style:none}
-  .facts li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14.5px;line-height:1.5;opacity:0;transform:translateY(6px);animation:in .5s forwards}
+  .facts li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15.5px;line-height:1.55;opacity:0;transform:translateY(6px);animation:in .5s forwards}
   .facts li:before{content:"✦";position:absolute;left:0;top:9px;color:var(--gold);font-size:12px}
   @keyframes in{to{opacity:1;transform:none}}
   .rel{margin-top:18px}
   .rel h4{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .rel .p{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;cursor:pointer}
+  .rel .p{display:inline-flex;align-items:center;gap:6px;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px;cursor:pointer}
   .rel .p:hover{border-color:rgba(255,217,138,.6)}
   .nofacts{color:var(--muted);font-size:14px;font-style:italic}
   #loading{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--gold);font-family:Georgia,serif;font-size:28px;letter-spacing:.04em;transition:opacity 1.6s;pointer-events:none;text-shadow:0 0 30px rgba(255,217,138,.6)}
@@ -61,11 +74,13 @@
     #search{flex:1}#q{width:100%;padding:7px 12px 7px 30px;font-size:14px}#res{width:100%}
     .btn .t{display:none}.btn{padding:7px 11px;font-size:16px}
     #legend .chip:not(#lgT){display:none}#legend.open .chip{display:flex}
-    #hint{bottom:52px;font-size:12px;width:90%}
-    #panel{top:auto;bottom:0;height:72%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
+    #hint{bottom:60px;font-size:13px;width:90%}
+    #zoom{right:8px;bottom:8px}body.pan #zoom{display:none}
+    #list{width:100%;border-right:0}
+    #panel{top:auto;bottom:0;height:60%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
     #panel.open{transform:none}
     #legend{bottom:10px}
-    .chip{padding:4px 9px;font-size:11.5px}
+    .chip{padding:7px 11px;font-size:13px}
   }
 </style>
 </head>
@@ -76,13 +91,16 @@
 
 <div id="top" class="ui">
   <div class="brand"><b>Зоряне дерево роду</b><a href="../">← на головну</a></div>
-  <div id="search"><input id="q" placeholder="Знайти людину…" autocomplete="off"><div id="res"></div></div>
-  <button class="btn" id="bMe" title="Мій шлях">✦<span class="t"> Мій шлях</span></button>
-  <button class="btn" id="bFact" title="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
-  <button class="btn" id="bAll" title="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
+  <div id="search"><input id="q" placeholder="Знайти людину…" autocomplete="off" aria-label="Знайти людину"><div id="res"></div></div>
+  <button class="btn" id="bList" title="Список усіх людей" aria-label="Список усіх людей">☰<span class="t"> Список</span></button>
+  <button class="btn" id="bMe" title="Мій шлях" aria-label="Мій шлях">✦<span class="t"> Мій шлях</span></button>
+  <button class="btn" id="bFact" title="Випадковий факт" aria-label="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
+  <button class="btn" id="bAll" title="Усе дерево" aria-label="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
 <div id="legend" class="ui"></div>
 <div id="hint">Тягніть — зсув · права кнопка або Shift — обертання · коліщатко — наближення · натисніть на зорю</div>
+<div id="zoom" class="ui"><button class="btn" id="zIn" aria-label="Наблизити" title="Наблизити">+</button><button class="btn" id="zOut" aria-label="Віддалити" title="Віддалити">−</button></div>
+<aside id="list" class="ui" aria-label="Список усіх людей"><button id="listClose" aria-label="Закрити список">×</button><div id="lc"></div></aside>
 <aside id="panel" class="ui"><button id="close" aria-label="Закрити">×</button><div id="pc"></div></aside>
 
 <script src="data.js"></script>
@@ -177,10 +195,10 @@ const marriages = []; units.forEach(u => { for (let j = 1; j < u.m.length; j++) 
 // ---------- canvas ----------
 const bg = document.getElementById("bg"), sky = document.getElementById("sky");
 const bx = bg.getContext("2d"), cx = sky.getContext("2d");
-let W, H, DPR, F;
+let W, H, DPR, F, TOPH = 0;
 function size() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; F = Math.max(W, H) * .9;
   [bg, sky].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.style.width = W + "px"; c.style.height = H + "px"; });
-  bx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  bx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.setTransform(DPR, 0, 0, DPR, 0, 0); TOPH = document.getElementById("top").getBoundingClientRect().bottom + 2; }
 size(); addEventListener("resize", size);
 
 // небесна сфера
@@ -199,13 +217,13 @@ const SPR = {}; Object.keys(FAMS).forEach(f => SPR[f] = sprite(rgba(FAMS[f].colo
 const cam = { tx: 0, ty: 0, tz: 0, yaw: -.2, pitch: .1, d: 6000 };
 const YAW = [-.6, .6], PITCH = [-.35, .5]; let tiltY = 0, tiltP = 0, tY = 0, tP = 0;
 addEventListener("deviceorientation", e => { if (e.gamma == null) return; tY = Math.max(-1, Math.min(1, e.gamma / 35)) * .22; tP = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 35)) * .12; });
-let sway = 0, lastInput = -10;
+let sway = 0, lastInput = -10; const CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function rot(x, y, z) { const yw = cam.yaw + sway + tiltY, pt = cam.pitch + tiltP, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(pt), sp = Math.sin(pt);
   const x1 = x * c - z * s, z1 = x * s + z * c; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; }
 function proj(x, y, z) { const [a, b, c] = rot(x - cam.tx, y - cam.ty, z - cam.tz); const zc = c + cam.d; if (zc < 40) return null; const k = F / zc; return [W / 2 + a * k, H / 2 + b * k, k, zc]; }
 function axes() { const yw = cam.yaw + sway + tiltY, c = Math.cos(yw), s = Math.sin(yw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   return { r: [c, 0, -s], u: [-sp * s, cp, -sp * c] }; }
-function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .72 : 0; }
+function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .6 : 0; }
 function fit(list, instant, yaw, pitch) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, z = 0;
   list.forEach(id => { const p = P[id]; a = Math.min(a, p.X); b = Math.max(b, p.X); c = Math.min(c, p.Y); d = Math.max(d, p.Y); z += p.Z; });
   const aw = W - panelW() - 80, ah = H - panelH() - 170, bw = Math.max(400, b - a), bh = Math.max(400, d - c);
@@ -300,21 +318,27 @@ function drawSky(t) {
     if (p.b.includes("war")) { cx.fillStyle = `rgba(255,107,107,${a})`; cx.fillText("★", bxp, by); bxp += bs; }
     if (p.b.includes("rep")) { cx.fillStyle = `rgba(200,206,220,${a})`; cx.fillText("⛓", bxp, by); bxp += bs; }
     if (p.b.includes("hol")) { cx.fillStyle = `rgba(232,214,173,${a})`; cx.fillText("✝", bxp, by); }
-    const show = isH || isS || (p.k ? s > .1 : p.f === "oth" ? s > .45 : s > .3) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
-    if (show) { const fs = Math.max(p.k ? 11 : 10, Math.min(p.k ? 15 : 13, (p.k ? 17 : 14) * s));
-      const nm = p.k || s > .55 || isH || isS ? p.n : p.n.split(" ")[0];
-      const sub = (s > .6 || isH || isS) && p.d ? p.d : "";
+    const show = isH || isS || (p.k ? s > .1 : p.f === "oth" ? s > .4 : s > .22) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
+    if (show) { const fs = (isH || isS ? 1.1 : 1) * Math.max(p.k ? 13 : 12, Math.min(p.k ? 17 : 15, (p.k ? 19 : 16) * s));
+      const nm = p.k || s > .5 || isH || isS ? p.n : p.n.split(" ")[0];
+      const sub = (s > .55 || isH || isS) && p.d ? p.d : "";
       const pr = (isS ? 1000 : isH ? 900 : 0) + (hl && hl.has(id) ? 200 : 0) + (p.k ? 100 : 0) + (p.k && p.p ? 30 : 0) + (MYLINE.has(id) ? 60 : 0) + (p.f === "oth" ? 0 : 20) - zc / 1000;
-      LABELS.push({ X, Y: Y + R * 2.4 + fs, fs, nm, sub, a: Math.max(a, isS || isH ? 1 : 0), k: p.k, pr }); }
+      LABELS.push({ X, Y: Y + R * 2.4 + fs, fs, nm, sub, a: isS || isH ? 1 : vis(id) * rv * Math.max(fa, .82), k: p.k, pr }); }
     cx.globalAlpha = 1; });
-  LABELS.sort((a, b) => b.pr - a.pr); const boxes = [];
-  cx.textAlign = "center"; cx.shadowColor = "rgba(0,0,0,.9)";
-  LABELS.forEach(L => { cx.font = `${L.k ? 600 : 400} ${L.fs}px Segoe UI, Arial`; const w = cx.measureText(L.nm).width;
-    const h = L.fs * (L.sub ? 2.1 : 1.15); const b = [L.X - w / 2 - 3, L.Y - L.fs, L.X + w / 2 + 3, L.Y - L.fs + h];
+  LABELS.sort((a, b) => b.pr - a.pr); const boxes = [[0, 0, W, TOPH]]; // під верхніми кнопками підписів не малюємо
+  // підписи: темна обвідка літер і м'яка підкладка, щоб ім'я читалося поверх ліній і зір; не вилазять за край екрана
+  cx.textAlign = "center"; cx.lineJoin = "round"; const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  LABELS.forEach(L => { const f1 = `${L.k ? 600 : 500} ${L.fs}px ${FONT}`, sfs = Math.max(11, L.fs * .8), f2 = `${sfs}px ${FONT}`;
+    cx.font = f1; let w = cx.measureText(L.nm).width; if (L.sub) { cx.font = f2; w = Math.max(w, cx.measureText(L.sub).width); }
+    const bw = w + 14, h = L.fs * 1.3 + (L.sub ? sfs * 1.3 : 0), X = Math.max(bw / 2 + 3, Math.min(W - bw / 2 - 3, L.X));
+    const b = [X - bw / 2, L.Y - L.fs * 1.02, X + bw / 2, L.Y - L.fs * 1.02 + h];
     if (L.pr < 900 && boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; boxes.push(b);
-    cx.shadowBlur = 6; cx.globalAlpha = L.a; cx.fillStyle = "rgba(238,241,255,1)"; cx.fillText(L.nm, L.X, L.Y);
-    if (L.sub) { cx.font = `${L.fs * .75}px Segoe UI, Arial`; cx.fillStyle = "rgba(169,178,214,1)"; cx.fillText(L.sub, L.X, L.Y + L.fs * 1.05); }
-    cx.shadowBlur = 0; cx.globalAlpha = 1; });
+    cx.globalAlpha = L.a * (L.pr >= 900 ? .88 : .5); cx.fillStyle = "#050714"; cx.beginPath();
+    if (cx.roundRect) cx.roundRect(b[0], b[1], bw, h, 7); else cx.rect(b[0], b[1], bw, h); cx.fill();
+    cx.globalAlpha = L.a; cx.font = f1; cx.lineWidth = 3; cx.strokeStyle = "rgba(3,4,14,.9)"; cx.strokeText(L.nm, X, L.Y);
+    cx.fillStyle = L.k ? "#fff6df" : "#f1f3ff"; cx.fillText(L.nm, X, L.Y);
+    if (L.sub) { cx.font = f2; cx.strokeText(L.sub, X, L.Y + sfs * 1.25); cx.fillStyle = "#c3cbee"; cx.fillText(L.sub, X, L.Y + sfs * 1.25); }
+    cx.globalAlpha = 1; });
   LABELS.length = 0;
 }
 function frame(now) { const t = (now - t0) / 1000;
@@ -323,7 +347,7 @@ function frame(now) { const t = (now - t0) / 1000;
     cam.d *= 1 + Math.sin(k * Math.PI) * .12; if (k >= 1) anim = null; }
   // м'яке погойдування, коли ніхто не чіпає
   const idle = t - lastInput > 4 && !anim && !drag && !pinch;
-  sway += ((idle ? Math.sin(t * .13) * .16 : sway) - sway) * (idle ? .01 : 0);
+  sway += ((idle && !sel && !CALM ? Math.sin(t * .13) * .08 : idle ? 0 : sway) - sway) * (idle ? .01 : 0);
   tiltY += (tY - tiltY) * .06; tiltP += (tP - tiltP) * .06;
   drawBg(t); drawSky(t); requestAnimationFrame(frame); }
 
@@ -345,9 +369,9 @@ function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoF
     <div class="tags"><span class="tag" style="border-color:${FAMS[p.f].color};color:${FAMS[p.f].color}">${FAMS[p.f].name}</span>${p.b.map(b => `<span class="tag ${BADGE[b][1]}">${BADGE[b][0]}</span>`).join("")}</div>
     ${facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`}
     <div class="rel">${relText(id)}</div>`;
-  panel.classList.add("open"); panel.scrollTop = 0;
+  panel.classList.add("open"); document.body.classList.add("pan"); panel.scrollTop = 0;
   pc.querySelectorAll(".p").forEach(el => el.onclick = () => select(el.dataset.id, true)); }
-function closePanel() { panel.classList.remove("open"); }
+function closePanel() { panel.classList.remove("open"); document.body.classList.remove("pan"); }
 document.getElementById("close").onclick = () => select(null);
 function select(id, flyTo) { sel = id; famHl = null; legendState(); lastInput = (performance.now() - t0) / 1000;
   if (!id) { setHL(null); closePanel(); history.replaceState(null, "", location.pathname); return; }
@@ -358,12 +382,12 @@ function select(id, flyTo) { sel = id; famHl = null; legendState(); lastInput = 
 
 // ---------- керування ----------
 function pick(sx, sy) { let best = null, bd = 1e9; ids.forEach(id => { const q = SCR[id]; if (!q) return;
-  const d = Math.hypot(q[0] - sx, q[1] - sy), r = Math.max(16, P[id].r * q[2] * 2.5); if (d < r && d < bd) { bd = d; best = id; } }); return best; }
+  const d = Math.hypot(q[0] - sx, q[1] - sy), r = Math.max(TOUCHY ? 24 : 16, P[id].r * q[2] * 2.5); if (d < r && d < bd) { bd = d; best = id; } }); return best; }
 function pan(dx, dy) { const ax = axes(), k = F / cam.d; cam.tx -= (ax.r[0] * dx + ax.u[0] * dy) / k; cam.ty -= (ax.u[1] * dy) / k; cam.tz -= (ax.r[2] * dx + ax.u[2] * dy) / k; }
 function zoomAt(mx, my, f) { const ax = axes(), k0 = F / cam.d; const ox = (mx - W / 2) / k0, oy = (my - H / 2) / k0;
   const nd = Math.max(250, Math.min(16000, cam.d * f)), k1 = F / nd, m = 1 - k0 / k1;
   cam.tx += (ax.r[0] * ox + ax.u[0] * oy) * m; cam.ty += ax.u[1] * oy * m; cam.tz += (ax.r[2] * ox + ax.u[2] * oy) * m; cam.d = nd; }
-let drag = null, moved = false, pinch = null; const pts = new Map();
+let drag = null, moved = false, pinch = null; const pts = new Map(); const TOUCHY = window.matchMedia && matchMedia("(pointer: coarse)").matches;
 const touch = () => (performance.now() - t0) / 1000;
 sky.addEventListener("contextmenu", e => e.preventDefault());
 sky.addEventListener("pointerdown", e => { sky.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); anim = null; lastInput = touch();
@@ -382,7 +406,18 @@ const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
 sky.addEventListener("pointerup", up); sky.addEventListener("pointercancel", up);
 sky.addEventListener("wheel", e => { e.preventDefault(); anim = null; lastInput = touch(); cam.yaw += sway; sway = 0;
   if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * .0013)); else pan(-e.deltaX, 0); }, { passive: false });
-addEventListener("keydown", e => { if (e.key === "Escape") select(null); });
+addEventListener("keydown", e => { if (e.key === "Escape") { if (listEl.classList.contains("open")) listEl.classList.remove("open"); else select(null); } });
+// кнопки наближення — для тих, кому незручно коліщатком чи двома пальцями
+function zoomBy(f) { lastInput = touch(); cam.yaw += sway; sway = 0; const d = Math.max(250, Math.min(16000, cam.d * f)); fly({ ...cam, d }, 350); }
+document.getElementById("zIn").onclick = () => zoomBy(.62); document.getElementById("zOut").onclick = () => zoomBy(1.6);
+// список усіх людей за родами — простий спосіб знайти когось на телефоні чи з клавіатури
+const listEl = document.getElementById("list"), lc = document.getElementById("lc");
+function buildList() { if (lc.firstChild) return;
+  lc.innerHTML = `<h3>Усі люди</h3><p>${ids.length} людей за родами. Натисніть на ім'я, щоб знайти зорю.</p>` + Object.keys(FAMS).map(f => { const L = ids.filter(id => P[id].f === f).sort((a, b) => (P[a].g - P[b].g) || P[a].n.localeCompare(P[b].n, "uk")); if (!L.length) return "";
+    return `<h4><span class="dot" style="color:${FAMS[f].color};background:${FAMS[f].color}"></span>${FAMS[f].name} · ${L.length}</h4>` + L.map(id => `<button class="row" data-id="${id}"><span>${P[id].n}</span><small>${P[id].d || ""}</small></button>`).join(""); }).join("");
+  lc.querySelectorAll(".row").forEach(el => el.onclick = () => { listEl.classList.remove("open"); select(el.dataset.id, true); }); }
+document.getElementById("bList").onclick = () => { buildList(); listEl.classList.toggle("open"); if (listEl.classList.contains("open")) { listEl.scrollTop = 0; document.getElementById("listClose").focus(); } };
+document.getElementById("listClose").onclick = () => listEl.classList.remove("open");
 
 // пошук
 const q = document.getElementById("q"), res = document.getElementById("res"); let resIdx = 0, resList = [];
@@ -417,7 +452,7 @@ const startSet = W < 700 ? ["mykh_y", "kyl", "semen", "anton", "marusia", "nina"
 if (W < 700) document.getElementById("hint").textContent = "Тягніть пальцем · два пальці — наближення · нахиліть телефон · торкніться зорі";
 fit(startSet, true, -.2, .1); const target = { ...cam };
 Object.assign(cam, { d: target.d * 3, yaw: target.yaw - .9, pitch: .45 });
-fly(target, 4200);
+fly(target, CALM ? 0 : 4200);
 requestAnimationFrame(frame);
 setTimeout(() => { document.getElementById("loading").style.opacity = 0; }, 500);
 setTimeout(() => { document.getElementById("loading").remove(); }, 2400);
