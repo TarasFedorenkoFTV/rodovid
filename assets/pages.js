@@ -32,6 +32,7 @@
     if (page === "pedigree") pedigree();
     if (page === "help") helpPage();
     if (page === "guide") guidePage();
+    if (page === "memory") memory();
   });
 
   // ── головна ──
@@ -239,6 +240,41 @@
   }
   function helpPage() { collect("section#help .help, section#search .help", doc.getElementById("app"), "Питань поки немає."); }
   function guidePage() { var s = doc.getElementById("sources-all"); if (s) collect(".sources", s, "Джерела описані в кожному розділі."); }
+
+  // ── «Пам'ять»: імена загиблих і репресованих, позначені на сторінках гілок ──
+  // <span class="mem" data-mem="w1|w2|hol|rep|occ|upa" data-kin="rid|imov|q|selo|ne" data-name="Ім'я" data-note="коротко">…</span>
+  // <span class="memsum" data-mem="…" data-name="Село" data-note="число">…</span>  — підсумок по селу
+  var MEM = [["w1", "Перша світова війна", "1914–1918"], ["hol", "Голодомор", "1932–1933"], ["rep", "Репресії", "Розстріляні, померлі після арешту й засуджені до таборів"], ["w2", "Друга світова війна", "Загиблі й зниклі безвісти"], ["occ", "Окупація", "1941–1944"], ["upa", "Ворона після війни", "Підпілля, облави й убивства, 1945–1948"]];
+  var KIN = { rid: "наша рідня", imov: "імовірно, рідня", q: "спорідненість не доведена", selo: "односельці, про спорідненість нічого не відомо", ne: "не рідня" };
+  function memory() {
+    var app = doc.getElementById("app");
+    R.loadPages().then(function (pages) {
+      var all = [], sums = [];
+      pages.forEach(function (pg) { var br = BRANCH[pg.p.u]; if (!br) return;
+        [].forEach.call(pg.doc.querySelectorAll(".mem[data-mem],.memsum[data-mem]"), function (x) { var g = function (k) { return x.getAttribute("data-" + k) || ""; };
+          (x.classList.contains("mem") ? all : sums).push({ k: g("mem"), kin: g("kin") || "q", n: g("name") || text(x), note: g("note"), br: pg.p.u, c: br.c, bt: br.t, u: pg.url + "#" + secId(x) + "::" + encodeURIComponent((g("name") || text(x)) + (x.classList.contains("memsum") ? "|" + g("mem") : "")) }); }); });
+      if (!all.length) { app.innerHTML = '<p class="lead">Не вдалося зібрати імена. Перевірте з\'єднання й оновіть сторінку.</p>'; return; }
+      var ord = ["rid", "imov", "q", "selo", "ne"], fb = "", fk = "";
+      var out = el("div", {}), count = el("p", { "class": "count", "aria-live": "polite" });
+      app.appendChild(chips([{ k: "", t: "Усі імена" }, { k: "rid", t: "Лише рідня й імовірна рідня" }], function (v) { fk = v; draw(); }));
+      app.appendChild(chips([{ k: "", t: "Усі гілки" }].concat(Object.keys(BRANCH).map(function (k) { return { k: k, t: BRANCH[k].t, c: BRANCH[k].c }; })), function (v) { fb = v; draw(); }));
+      app.appendChild(count); app.appendChild(out);
+      function draw() {
+        var L = all.filter(function (e) { return (!fb || e.br === fb) && (!fk || e.kin === "rid" || e.kin === "imov"); }), h = "";
+        count.textContent = "Імен на сторінці: " + L.length + ". Натисніть на ім'я, щоб прочитати, звідки ми це знаємо.";
+        MEM.forEach(function (m) {
+          var G = L.filter(function (e) { return e.k === m[0]; }).sort(function (a, b) { return ord.indexOf(a.kin) - ord.indexOf(b.kin); }), S = fk ? [] : sums.filter(function (e) { return e.k === m[0] && (!fb || e.br === fb); });
+          if (!G.length && !S.length) return;
+          h += '<section class="memsec" id="' + m[0] + '"><h2>' + m[1] + '</h2><p class="lead">' + m[2] + "</p>";
+          ord.forEach(function (k) { var K = G.filter(function (e) { return e.kin === k; }); if (!K.length) return;
+            h += '<h3 class="kin kin-' + k + '">' + KIN[k].charAt(0).toUpperCase() + KIN[k].slice(1) + '</h3><div class="memlist">' + K.map(function (e) { return '<a href="' + esc(e.u) + '" style="--c:' + e.c + '"><b>' + esc(e.n.replace(/ \(Перша світова\)$/, "")) + "</b><small>" + esc(e.note) + "</small></a>"; }).join("") + "</div>"; });
+          if (S.length) h += '<h3 class="kin">По селах</h3><div class="memlist sums">' + S.map(function (e) { return '<a href="' + esc(e.u) + '" style="--c:' + e.c + '"><b>' + esc(e.n) + "</b><small>" + esc(e.note) + "</small></a>"; }).join("") + "</div>";
+          h += "</section>"; });
+        out.innerHTML = h || '<p class="lead">За цим вибором імен немає.</p>';
+      }
+      draw();
+    });
+  }
 
   // ── усі скани з усіх гілок ──
   function gallery() {

@@ -15,6 +15,7 @@
     { u: "liudy/", t: "Усі люди", s: "алфавітний покажчик", c: "#5a4a2a" },
     { u: "khronolohiia/", t: "Хронологія роду", s: "усі дати на одній шкалі", c: "#4a3b55" },
     { u: "dokumenty/", t: "Документи", s: "усі скани разом", c: "#3d4a52" },
+    { u: "pamiat/", t: "Пам'ять", s: "загиблі, репресовані, жертви голоду", c: "#3a3a40" },
     { u: "tablytsia/", t: "Родовідна таблиця", s: "предки на одному аркуші, для друку", c: "#5b3b3b" },
     { u: "dopomoha/", t: "Допоможіть родоводу", s: "що спитати в рідні", c: "#2f5a4a" },
     { u: "dovidka/", t: "Як читати цей сайт", s: "позначки й джерела", c: "#4d4d45" }
@@ -71,6 +72,8 @@
     var x; try { x = decodeURIComponent((h || "").replace(/^#/, "")); } catch (e) { return null; }
     x = x.split(":~:")[0]; var k = x.indexOf("::"), id = k < 0 ? x : x.slice(0, k), sec = id ? doc.getElementById(id) : null;
     if (k < 0 || !x.slice(k + 2)) return sec;
+    var mk = x.slice(k + 2).split("|"), ms = [].filter.call((sec || doc).querySelectorAll(mk[1] ? ".memsum" : ".mem"), function (n) { return n.getAttribute("data-name") === mk[0] && (!mk[1] || n.getAttribute("data-mem") === mk[1]); })[0];
+    if (ms) return ms.closest("p,li,.tl > div") || ms;
     var w = norm(x.slice(k + 2)).replace(/\s+/g, " ").trim(), all = [].slice.call((sec || doc).querySelectorAll("h2,h3,h4,.p,.fact,.tl > div,.doc .t,p,li,figcaption"));
     var txt = all.map(function (n) { return n.closest("nav,dialog,header") ? "" : norm(n.textContent).replace(/✦/g, "").replace(/\s+/g, " ").trim(); });
     for (var i = 0; i < all.length; i++) if (txt[i].indexOf(w) === 0) return all[i];

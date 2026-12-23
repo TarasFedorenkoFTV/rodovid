@@ -392,3 +392,15 @@ section[hidden]{display:none}
 .tabhint{font:14px var(--sans);color:var(--muted);margin:10px 0 0}
 @media print{.tabhint{display:none}section[hidden="until-found"]{display:block!important;content-visibility:visible!important;height:auto!important;overflow:visible!important;padding:16pt 0 0!important}}
 @media print{.story{break-inside:auto}.story p{orphans:3;widows:3}.story figure,figcaption{break-inside:avoid}.story figure img{max-height:190mm}h2+.lead,.story .tag{break-after:avoid}}
+/* однакові проміжки між розповідями, навіть коли в HTML стоїть style="margin-top" */
+.story+.story[style*="margin-top"]{margin-top:0!important}
+/* сторінка «Пам'ять» */
+.memsec h2{margin-bottom:2px}
+.kin{font:600 14px var(--sans);color:var(--muted);margin:22px 0 10px}
+.kin-rid,.kin-imov{color:var(--gold)}
+.memlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.memlist a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 14px}
+.memlist a:hover{border-color:var(--muted);border-left-color:var(--c)}
+.memlist b{display:block;font-weight:normal;font-size:17px;line-height:1.3}
+.memlist small{display:block;font:14px/1.4 var(--sans);color:var(--muted);margin-top:3px}
+@media print{.memlist{grid-template-columns:1fr 1fr}.memlist a{break-inside:avoid}body[data-page="memory"] main section[id]{break-before:auto}.kin{break-after:avoid}}
