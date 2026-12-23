@@ -375,3 +375,16 @@ dialog.find[open]{display:flex}
   a{color:#000;text-decoration:none}
   img{break-inside:avoid}
 }
+
+/* вкладки всередині гілки */
+.tabs-wrap{margin-top:22px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font:600 15px var(--sans);cursor:pointer;white-space:nowrap}
+.tab:hover{border-color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.tabnext{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;margin-bottom:8px}
+section[hidden]{display:none}
+@supports (content-visibility:hidden){section[hidden="until-found"]{display:block;content-visibility:hidden;padding:0!important;margin:0!important;border:0!important;height:0;overflow:hidden}}
+@media print{.tabs-wrap,.tabnext{display:none!important}}

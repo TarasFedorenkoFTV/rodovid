@@ -58,7 +58,7 @@
       return '<li><time datetime="' + esc(n.d || "") + '">' + when + "</time>" + (n.u ? '<a href="' + esc(n.u) + '">' + esc(n.t) + "</a>" : "<span>" + esc(n.t) + "</span>") + "</li>"; }).join("");
     var picks = doc.getElementById("picks"), S = window.RODOVID_STORIES || [];
     if (picks && S.length) picks.innerHTML = S.map(function (s) { var key = s.u.replace(/#.*$/, ""), br = BRANCH[key] || {};
-      return '<li><a href="' + esc(s.u) + (s.u.indexOf("#") < 0 ? "#" : "") + frag(s.t) + '"><b>' + esc(s.t) + "</b><small>" + esc(br.t || "") + "</small></a></li>"; }).join("");
+      return '<li><a href="' + esc(s.u) + (s.u.indexOf("#") < 0 ? "#" : "") + frag(s.f || s.t) + '"><b>' + esc(s.t) + "</b><small>" + esc(br.t || "") + "</small></a></li>"; }).join("");
   }
 
   // ── усі люди: алфавітний покажчик ──

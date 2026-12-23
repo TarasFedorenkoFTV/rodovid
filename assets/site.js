@@ -48,7 +48,7 @@
   doc.addEventListener("DOMContentLoaded", function () {
     var main = doc.querySelector("main") || doc.querySelector("section");
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
-    setupAnchors(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupMarks();
+    setupAnchors(); setupTabs(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupMarks();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
     // перед друком довантажуємо «ледачі» картинки, щоб вони потрапили на папір
     window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
@@ -57,6 +57,60 @@
       if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(doc.activeElement.tagName) && !doc.querySelector("dialog[open]")) { e.preventDefault(); openFind(); }
     });
   });
+
+
+  // ── вкладки всередині гілки: довга сторінка ділиться на частини, а всі якорі працюють, як раніше ──
+  // Розділ, якого немає в переліку, потрапляє у вкладку з позначкою "*".
+  var TABS = {
+    "chekany/": [["Родовід", ["tree", "rid"]], ["Історії", ["stories"], "*"], ["Кадуки", ["kaduky"]], ["XX століття", ["xx"]], ["Село й епоха", ["serfdom", "facts"]], ["Документи", ["docs", "help"]]],
+    "fedorenky/": [["Родовід", ["tree"]], ["Історії", ["stories", "bohun"], "*"], ["Бойки й Куценки", ["boiky"]], ["Село", ["village"]], ["Документи", ["docs", "help"]]],
+    "nesteruky/": [["Родовід", ["tree", "rid"]], ["Історії", ["paraska", "fedir", "vasyl"], "*"], ["Село", ["vorona", "viina"]], ["Пошуки й джерела", ["search", "sources"]]]
+  };
+  function setupTabs() {
+    var path = location.pathname.replace(/index\.html$/, ""), key = null; PAGES.forEach(function (p) { if (p.u && path.slice(-p.u.length - 1) === "/" + p.u) key = p.u; });
+    var conf = key && TABS[key]; if (!conf) return;
+    var secs = [].slice.call(doc.querySelectorAll("main > section, body > section")); if (secs.length < 4) return;
+    var def = 0; conf.forEach(function (t, i) { if (t[2] === "*") def = i; });
+    var seenId = false, of = secs.map(function (s) {
+      var id = s.id && s.id !== "zmist" ? s.id : "", hit = -1;
+      if (!id) return seenId ? conf.length - 1 : 0;      // «Коротко» — у першу вкладку, «Джерела» — в останню
+      seenId = true; conf.forEach(function (t, i) { if (t[1].indexOf(id) >= 0) hit = i; });
+      return hit < 0 ? def : hit;
+    });
+    var bar = el("div", { "class": "tabs", role: "tablist", "aria-label": "Частини сторінки" });
+    var btns = conf.map(function (t, i) { var b = el("button", { type: "button", role: "tab", "class": "tab" }); b.textContent = t[0]; b.addEventListener("click", function () { go(i); }); bar.appendChild(b); return b; });
+    var first = secs[0], inMain = first.parentNode.tagName === "MAIN";
+    var holder = el("div", { "class": "tabs-wrap" + (inMain ? "" : " wrap") }); holder.appendChild(bar); first.parentNode.insertBefore(holder, first);
+    var nextBox = el("div", { "class": "tabnext" + (inMain ? "" : " wrap") }); var last = secs[secs.length - 1]; last.parentNode.insertBefore(nextBox, last.nextSibling);
+    var cur = -1;
+    function show(i) {
+      if (i === cur) return; cur = i;
+      secs.forEach(function (s, k) { if (of[k] === i) s.removeAttribute("hidden"); else s.setAttribute("hidden", "until-found"); });
+      btns.forEach(function (b, k) { b.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      var b = btns[i]; bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2);
+      nextBox.innerHTML = "";
+      [[i - 1, "← "], [i + 1, " →"]].forEach(function (x) { var t = conf[x[0]]; if (!t) { nextBox.appendChild(el("span")); return; }
+        var nb = el("button", { type: "button", "class": "tab" }); nb.textContent = x[0] < i ? x[1] + t[0] : "Далі: " + t[0] + x[1]; nb.addEventListener("click", function () { go(x[0]); }); nextBox.appendChild(nb); });
+      window.dispatchEvent(new Event("scroll"));
+    }
+    function go(i) { // натиснули вкладку: показати й піднятися до її початку
+      show(i); var id = ""; secs.some(function (s, k) { if (of[k] === i && s.id && s.id !== "zmist") { id = s.id; return true; } });
+      try { history.replaceState(null, "", i === 0 || !id ? location.pathname + location.search : "#" + id); } catch (e) {}
+      window.scrollTo({ top: Math.max(0, holder.getBoundingClientRect().top + window.scrollY - 60), behavior: "instant" });
+    }
+    function tabOf(node) { for (var k = 0; k < secs.length; k++) if (secs[k] === node || secs[k].contains(node)) return of[k]; return -1; }
+    function byHash(h) { var id = decodeURIComponent((h || "").replace(/^#/, "").split(":~:")[0]); var t = id && doc.getElementById(id); return t ? { t: t, i: tabOf(t) } : null; }
+    var start = byHash(location.hash); show(start && start.i >= 0 ? start.i : 0);
+    // посилання всередині сторінки: спершу відкрити потрібну вкладку, далі оглядач сам перейде до місця
+    doc.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a || a.origin !== location.origin || a.pathname.replace(/index\.html$/, "") !== path) return; var r = byHash(a.hash); if (r && r.i >= 0) show(r.i); }, true);
+    window.addEventListener("hashchange", function () { var r = byHash(location.hash); if (!r || r.i < 0) return; var was = cur; show(r.i); if (was !== r.i) r.t.scrollIntoView(); });
+    // пошук оглядача (Ctrl+F) знайшов текст у схованій вкладці
+    secs.forEach(function (s, k) { s.addEventListener("beforematch", function () { cur = -1; show(of[k]); }); });
+    // друк: уся гілка книжкою
+    var before = -1;
+    window.addEventListener("beforeprint", function () { before = cur; secs.forEach(function (s) { s.removeAttribute("hidden"); }); });
+    window.addEventListener("afterprint", function () { if (before >= 0) { cur = -1; show(before); } });
+  }
 
   // ── меню: кнопки, підсвічування поточного розділу ──
   function setupNav() {
@@ -82,7 +136,8 @@
     function mark() {
       var hero = doc.querySelector("header.hero"); toc.classList.toggle("on", !hero || hero.getBoundingClientRect().bottom < 70); // поки видно шапку, зміст збоку ховаємо
       var y = window.scrollY + 90, best = null;
-      secs.forEach(function (s, i) { if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
+      secs.forEach(function (s, i) { if (s.hasAttribute("hidden")) return; if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
+      if (best == null) secs.some(function (s, i) { if (!s.hasAttribute("hidden")) { best = i; return true; } });
       if (best === cur) return; cur = best;
       links.concat(tocLinks).forEach(function (a, i) { if (i % links.length === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
       if (best != null) { var a = links[best]; var left = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollLeft = Math.max(0, left); }
