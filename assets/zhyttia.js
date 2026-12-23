@@ -11,9 +11,9 @@
     ["matvii_fy", "ahafiia_fy", "1845-05-27"], ["mykh_kost", "feod_kost", "1855"], ["klym_dz", "anast_dz", "1862-01-22"], ["ivan_f", "daria_f", "1789-01-28"], ["myron_fy", "iryna_fy", "1816-01-16"],
     ["ivan_sb", "zinov_b", "1783-01-30"], ["vasyl_kuts", "pelah_kuts", "1784-11-10"]
   ];
-  // випадки з життя: [дата, текст, "p" — переказ, "i" — імовірно]. Кожен означає, що людина тоді жила ("x" — не означає).
+  // випадки з життя: [дата, текст, "p" — переказ, "i" — імовірно, напис замість дати]. Кожен означає, що людина тоді жила ("x" — не означає).
   var OWN = {
-    semen: [["1941", "Відпросився з полку додому, а полк пішов. Переховувався по погребах", "p"], ["1945-01", "Поранений під Будапештом, день у полоні. Додому прийшла похоронка", "p"], ["1945-06", "Повернувся живий", "p"], ["1975", "Близько цього року дістав «Запорожець» як інвалід війни", "p"]],
+    semen: [["1941", "Відпросився з полку додому, а полк пішов. Переховувався по погребах", "p"], ["1944-03", "Знову пішов на фронт, кавалеристом", "p"], ["1945-01", "Поранений під Будапештом, день у полоні. Додому прийшла похоронка", "p", "початок 1945"], ["1945-06", "Повернувся живий", "p"], ["1975", "Близько цього року дістав «Запорожець» як інвалід війни", "p"]],
     anton: [["1927-01-01", "Записана незаміжньою в батьковому дворі"]],
     nes_p: [["1945-10", "Облава у Вороні: серед заарештованих «Несторук Параска»", "i"], ["1948", "Народився син, Мирон"]],
     ioan: [["1938-01-13", "Підписав акт про сина Василя, що народився мертвим. Працював конюхом у колгоспі"], ["1946", "Повернувся з війни", "p"]],
@@ -113,9 +113,9 @@
   // 3) зв'язок із дитиною на шляху до Тараса: d документ, r знаємо від родини, i дуже ймовірно, h здогад.
   // Усталене ddd; тут лише винятки, виписані з рядка «Певність» портретів.
   var PEV = {
-    ndr: "nina zinaida semen", ddr: "vasyl viktor anton borys maryna_k mykh_y kyl", chr: "nes_f", dhd: "ivan_b", did: "oleks_b sekl yevd hryh_ber fedir_buz oleksii_kh", dhh: "ivan_fb uliana_b",
-    ddi: "yevh_shp pavlo_fy lev_k feod_k yakiv_br mariia_br ihn_kaz anast_kaz yevd_fb ksenia_kh danylo_buz vasyl_kuts anna_shk uliana_kor trofym_kuts", ddh: "pelah_kuts ksen", cdi: "anna_shyn vasyl_kost", cid: "ivan_pmuz",
-    cdd: "yurii_n mykh_lub dmytro_mel hryh_mar ksenia_hr ivan_lys maksym_l tetiana_kad a_shut o_zah olexii_lakh semen_b nykyfor_kad"
+    ndr: "nina zinaida semen", ddr: "vasyl viktor anton motr borys maryna_k mykh_y kyl", dhr: "nes_f", dhd: "ivan_b", did: "oleks_b sekl yevd hryh_ber fedir_buz oleksii_kh", dhh: "ivan_fb uliana_b",
+    ddi: "yevh_shp pavlo_fy lev_k feod_k yakiv_br mariia_br ihn_kaz anast_kaz yevd_fb ksenia_kh danylo_buz vasyl_kuts anna_shk uliana_kor trofym_kuts", ddh: "pelah_kuts ksen", cdi: "vasyl_kost", cid: "ivan_pmuz",
+    cdd: "yurii_n mykh_lub dmytro_mel hryh_mar anna_shyn ahryp_muz ivan_lys maksym_l tetiana_kad a_shut o_zah olexii_lakh semen_b nykyfor_kad"
   };
   var MARK = {}; Object.keys(PEV).forEach(function (k) { PEV[k].split(" ").forEach(function (i) { MARK[i] = k; }); });
   var RANK = { d: 3, r: 3, i: 1, h: 0 };
@@ -175,7 +175,7 @@
       function put(o, text, c, f, no) { var it = { k: key(o), o: o, t: o.t, x: text, c: c, f: f || "", a: c === "b" ? "" : age(me.b, o) }; own.push(it); if (!no) seen = Math.max(seen, key(o, 0)); return it; }
       if (me.b && !me.b.lim) put(me.b, me.b.khr ? "Охрещено в церкві" : m ? "Народився" : "Народилася", "b", me.b.may ? "i" : "");
       WED.forEach(function (w) { var k = w.indexOf(i); if (k < 0 || k > 1) return; var q = w[1 - k]; put(iso(w[2]), "Шлюб. " + (m ? "Дружина" : "Чоловік") + ": " + P[q].n.replace(/ \(.*?\)/g, ""), "w"); });
-      (OWN[i] || []).forEach(function (e) { put(iso(e[0]), e[1], "o", e[2]); });
+      (OWN[i] || []).forEach(function (e) { var it = put(iso(e[0]), e[1], "o", e[2]); if (e[3]) it.t = e[3]; });
       kids[i].forEach(function (k) { var b = sp(k).b; if (!b || b.lim || (OWN[i] || []).some(function (e) { return e[0].slice(0, 4) === "" + b.y && /^Народи/.test(e[1]) && e[1].indexOf(first(P[k].n)) > 0; })) return; put(b, (male(k) ? "Народився син, " : P[k].st === "ж" ? "Народилася дочка, " : "Народилася дитина, ") + first(P[k].n), "k", b.may || shaky(k, i) ? "i" : ""); });
       if (end) seen = me.e.lim ? Math.min(seen, end) : end;
       // смерті рідних: лише поки знаємо, що людина жила
@@ -208,13 +208,15 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var ICON = { d: "✔", r: "❝", c: "◐", i: "≈", h: "?", n: "❝" };
   var QM = ' <span class="unsure" title="Зв\'язок імовірний, ще не доведений">?</span>', QT = "Знак «?» біля імені означає, що зв'язок із Тарасом імовірний, але документом ще не доведений.";
+  // «Певність» у портреті: «запис: …; особа: …; зв'язок: …» -> три пояснення, по одному до кожної позначки
+  function three(t) { var m = (t || "").trim().match(/^запис: ([\s\S]+?); особа: ([\s\S]+?); зв['’ʼ]язок: ([\s\S]+)$/i); return m && [m[1], m[2], m[3]].map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1).replace(/\.$/, "") + "."; }); }
   function view(Z, P, i, o) {
     var B = o.base, who = function (q, t) { return '<a class="zk" data-id="' + q + '" href="' + o.href(q) + '">' + esc(t || P[q].n.replace(/ \(.*?\)/g, "")) + "</a>"; };
-    var D = Z.docs(i), L = Z.life(i), K = Z.kin(i), W = Z.way(i), out = {};
+    var T3 = three(o.sure), D = Z.docs(i), L = Z.life(i), K = Z.kin(i), W = Z.way(i), out = {};
     out.docs = D.length ? '<div class="zdocs">' + D.map(function (d) { var th = d[0].replace("/img/", "/img/thumb/").replace(/\.png$/, ".jpg"); return '<figure><a href="' + B + d[0] + '"><img src="' + B + (o.thumb === false || NOTH[d[0]] ? d[0] : th) + '" alt="' + esc(d[1]) + '" loading="lazy" decoding="async"></a><figcaption>' + esc(d[1]) + "</figcaption></figure>"; }).join("") + "</div>" : "";
     out.life = L.items.length > 1 ? '<ol class="zlife">' + L.items.map(function (e) { return '<li class="z-' + e.c + '"><b>' + esc(e.t) + "</b>" + (e.a ? "<i>" + esc(e.a) + "</i>" : "") + "<span>" + esc(e.x) + (e.f ? ' <em>' + (e.f === "p" ? "за переказом" : "імовірно") + "</em>" : "") + "</span></li>"; }).join("") + "</ol>" + (!L.end && !L.alive ? '<p class="znote">Коли ' + (P[i].st === "ч" ? "помер" : "померла") + ", не знаємо: події показано лише до останнього відомого сліду.</p>" : "") + (L.selo ? '<p class="znote">Дрібнішим позначено, що тоді діялося довкола. <a href="' + B + L.selo.u + '">' + esc(L.selo.n) + ": докладніше</a></p>" : "") : "";
     out.count = L.items.length;
-    out.marks = (Z.unsure(i) ? '<p class="znote zq">' + QT + "</p>" : "") + '<ul class="zmarks">' + Z.marks(i).map(function (m) { return '<li class="zm-' + m[1] + '"><i aria-hidden="true">' + ICON[m[1]] + "</i><span><b>" + esc(m[0]) + ":</b> " + esc(m[2]) + "</span></li>"; }).join("") + "</ul>";
+    out.marks = (Z.unsure(i) ? '<p class="znote zq">' + QT + "</p>" : "") + '<ul class="zmarks">' + Z.marks(i).map(function (m, n) { return '<li class="zm-' + m[1] + '"><i aria-hidden="true">' + ICON[m[1]] + "</i><span><b>" + esc(m[0]) + ":</b> " + esc(m[2]) + (T3 ? "<em>" + esc(T3[n]) + "</em>" : "") + "</span></li>"; }).join("") + "</ul>";
     out.kin = [["Батьки", K.par], [K.mates.length > 1 ? "Подружжя" : P[i].st === "ч" ? "Дружина" : "Чоловік", K.mates], ["Діти", K.kids]].filter(function (g) { return g[1].length; }).map(function (g) { return '<p class="zkin"><b>' + g[0] + ":</b> " + g[1].map(function (q) { return who(q) + (Z.unsure(q) ? QM : ""); }).join(", ") + "</p>"; }).join("");
     if (W) { var weak = W.at.map(function (x) { var k = Z.mark(x), g = P[x].st === "ч" ? "він" : "вона"; if (k[1] === "h") return two(P[x].n) + ": не встановлено, " + (g === "він" ? "хто саме він" : "хто саме вона"); if (k[1] === "i" && k[2] !== "h") return two(P[x].n) + ": найімовірніше, це саме " + g; return two(P[x].n) + " і " + two(P[W.l[W.l.indexOf(x) + 1]].n) + ": " + (Z.mark(x)[2] === "h" ? "лише здогад" : "ймовірно"); });
       out.way = '<p class="zway">' + W.l.map(function (q, n) { var a = W.at.indexOf(q) >= 0; return (q === i ? "<b>" + esc(Z.first(P[q].n)) + "</b>" : who(q, Z.first(P[q].n))) + (n < W.l.length - 1 ? '<span class="zar' + (a ? " weak" : "") + '" aria-hidden="true">' + (a ? " ≈→ " : " → ") + "</span>" : ""); }).join("") + "</p>" +
@@ -229,12 +231,12 @@
   // книга: оживити картки «Хто є хто». Без JS лишається сам текст портрета
   function book() { var box = document.getElementById("hto"); if (!box || typeof PEOPLE === "undefined") return; root.KIN.fill(PEOPLE, STAT, NEPEVNI); var Z = make(PEOPLE, ROWS, NEPEVNI);
     function here(q) { return document.getElementById("p-" + q) ? "#p-" + q : "../nebo/#" + q; }
-    function dress(c) { if (c.dataset.z) return; c.dataset.z = 1; var i = c.id.slice(2); if (!PEOPLE[i] || !Z.direct(i)) return; var v = view(Z, PEOPLE, i, { base: "../", href: here }), top = c.querySelector(".zt"), end = c.querySelector(".zb"), mk; if (!top || !end) return;
-      top.innerHTML = v.docs; mk = c.querySelector(".zm") || end.appendChild(document.createElement("div")); mk.innerHTML = v.marks; var h3 = c.querySelector("h3"); if (Z.unsure(i) && h3) h3.insertAdjacentHTML("beforeend", QM); end.insertAdjacentHTML("beforeend", '<h4 class="zh">Дорога до Тараса</h4>' + v.way + (v.life ? '<details class="zd zl"><summary>Шлях життя <small>' + v.count + "</small></summary>" + v.life + "</details>" : "") + (v.kin ? '<details class="zd"><summary>Найближча рідня</summary>' + v.kin + "</details>" : "")); }
+    function dress(c) { if (c.dataset.z) return; c.dataset.z = 1; var i = c.id.slice(2); if (!PEOPLE[i] || !Z.direct(i)) return; var pr = c.querySelector(".zm + p"), v = view(Z, PEOPLE, i, { base: "../", href: here, sure: pr ? pr.textContent : "" }), top = c.querySelector(".zt"), end = c.querySelector(".zb"), mk; if (!top || !end) return;
+      top.innerHTML = v.docs; mk = c.querySelector(".zm") || end.appendChild(document.createElement("div")); mk.innerHTML = v.marks; if (pr && three(pr.textContent)) pr.remove(); var h3 = c.querySelector("h3"); if (Z.unsure(i) && h3) h3.insertAdjacentHTML("beforeend", QM); end.insertAdjacentHTML("beforeend", '<h4 class="zh">Дорога до Тараса</h4>' + v.way + (v.life ? '<details class="zd zl"><summary>Шлях життя <small>' + v.count + "</small></summary>" + v.life + "</details>" : "") + (v.kin ? '<details class="zd"><summary>Найближча рідня</summary>' + v.kin + "</details>" : "")); }
     function open(d) { [].forEach.call(d.querySelectorAll(".who"), dress); }
     var all = [].slice.call(box.querySelectorAll("details.pok")); all.forEach(function (d) { if (d.open) open(d); d.addEventListener("toggle", function () { if (d.open) open(d); }); });
     function go() { var m = location.hash.match(/^#p-(\w+)$/), c = m && document.getElementById("p-" + m[1]); if (!c) return; var d = c.closest("details.pok"); if (d) d.open = true; dress(c); var l = c.querySelector(".zl"); if (l) l.open = true; requestAnimationFrame(function () { c.scrollIntoView({ block: "start" }); }); }
     window.addEventListener("hashchange", go); window.addEventListener("load", go); window.addEventListener("beforeprint", function () { all.forEach(open); }); go(); }
-  var API = { parse: parse, KID: KID, QM: QM,  make: make, view: view, span: span, age: age, iso: iso, WED: WED, OWN: OWN, DOC: DOC, C: C, PEV: PEV, NOTH: NOTH };
+  var API = { parse: parse, three: three, KID: KID, QM: QM,  make: make, view: view, span: span, age: age, iso: iso, WED: WED, OWN: OWN, DOC: DOC, C: C, PEV: PEV, NOTH: NOTH };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else { root.ZHYTTIA = API; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", book); else book(); }
 })(typeof window !== "undefined" ? window : this);

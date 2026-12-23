@@ -13,7 +13,7 @@
 .zlife li{position:relative;margin:0;padding:5px 0;font-size:15px;line-height:1.42}
 .zlife li::before{content:"";position:absolute;left:-18px;top:12px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--gold)}
 .zlife b{font-weight:700;margin-right:8px}.zlife i{font-style:normal;font-size:13.5px;color:var(--muted)}
-.zlife span{display:block!important;font:inherit!important;color:inherit!important;margin:0!important}.zlife em,.zmarks em{font-style:normal;font-size:13px;color:var(--muted)}
+.zlife span{display:block!important;font:inherit!important;color:inherit!important;margin:0!important}.zmarks em{display:block}.zlife em,.zmarks em{font-style:normal;font-size:13px;color:var(--muted)}
 .zlife .z-s{color:var(--muted);font-size:14px}.zlife .z-s b{font-weight:500}.zlife .z-s::before{width:6px;height:6px;left:-16px;top:13px;background:var(--muted);opacity:.7}
 .zlife .z-d::before,.zlife .z-e::before{background:none;border:2px solid var(--gold)}
 .znote{margin:4px 0 8px!important;font-size:13.5px!important;line-height:1.45!important;color:var(--muted)}
