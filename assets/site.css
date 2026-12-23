@@ -452,3 +452,10 @@ nav.top .sitemenu a:hover{background:var(--soft)}nav.top .sitemenu a[aria-curren
 @media (max-width:700px){.tab{padding:8px 15px}.tabs-wrap{top:57px}}
 
 @media (max-width:760px){.sitemenu .cols{grid-template-columns:1fr 1fr;padding:14px 10px 22px;gap:18px 6px}.sitemenu a,nav.top .sitemenu a{padding:11px 10px}.navtools .iconbtn{width:38px}.navtools{gap:0;padding:0 10px 0 4px;background:var(--bg)}nav.top .wrap{gap:0}nav.top .wrap>a{padding:7px 8px}}
+/* головна: чотири роди */
+.home h2.first{margin-top:0}
+.grid.four{grid-template-columns:1fr 1fr;gap:20px;margin-bottom:38px}
+.four .card{padding:20px 24px 22px;border-top-width:6px}.four .card.c-fed{--c:#1d4a5c;--k:#2b6a82}.four .card.c-boy{--c:#7a3350;--k:#8f3f60}
+.four .who{font:600 14px var(--sans);color:var(--gold);margin-bottom:2px}
+.four .card h3{font-size:30px;line-height:1.2;margin-bottom:6px}.four .card h3 a{text-decoration:none;color:var(--ink)}.four .card h3 a:hover{color:var(--k)}.four .card h3 span{font-size:20px;color:var(--muted)}
+@media (max-width:700px){.grid.four{grid-template-columns:1fr;gap:16px}.four .card h3{font-size:27px}}

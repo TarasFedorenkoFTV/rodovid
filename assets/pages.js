@@ -36,16 +36,18 @@
   });
 
   // ── головна ──
+  function many(n, a, b, c) { var d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c; }
   function home() {
     var run = function () {
       Promise.all([R.loadData(), R.loadPages()]).then(function (r) {
         var P = r[0].PEOPLE, pages = r[1];
         [].forEach.call(doc.querySelectorAll(".card"), function (card) {
           var a = card.querySelector('.links a[href]'); if (!a) return; var key = a.getAttribute("href").replace(/#.*$/, ""), br = BRANCH[key]; if (!br) return;
-          var ids = Object.keys(P).filter(function (id) { return br.f.indexOf(P[id].f) >= 0; });
+          var fam = card.getAttribute("data-f"), only = card.getAttribute("data-only"), not = card.getAttribute("data-not"); fam = fam ? fam.split(" ") : br.f; // блок може брати лише частину розділу
+          var ids = Object.keys(P).filter(function (id) { return fam.indexOf(P[id].f) >= 0; });
           var ys = ids.map(function (id) { return yearOf(P[id].d); }).filter(Boolean), pg = pages.filter(function (x) { return x.p.u === key; })[0];
-          var parts = []; if (ids.length) parts.push("<b>" + ids.length + "</b> людей на дереві");
-          if (pg) { var nd = pg.doc.querySelectorAll(".doc").length, ns = pg.doc.querySelectorAll(".story").length; if (ns) parts.push("<b>" + ns + "</b> історій"); if (nd) parts.push("<b>" + nd + "</b> документів"); }
+          var parts = []; if (ids.length) parts.push("<b>" + ids.length + "</b> " + many(ids.length, "людина", "людини", "людей") + " на дереві");
+          if (pg) { var nd = only ? 0 : pg.doc.querySelectorAll(".doc").length, ns = [].filter.call(pg.doc.querySelectorAll(".story"), function (x) { var sc = x.closest("section"), id = sc ? sc.id : ""; return only ? id === only : id !== not; }).length; if (ns) parts.push("<b>" + ns + "</b> " + many(ns, "історія", "історії", "історій")); if (nd) parts.push("<b>" + nd + "</b> " + many(nd, "документ", "документи", "документів")); }
           if (ys.length) parts.push("найраніший рік у записах: <b>" + Math.min.apply(null, ys) + "</b>");
           var st = card.querySelector(".stats") || el("div", { "class": "stats" }); st.innerHTML = parts.map(function (x) { return "<span>" + x + "</span>"; }).join("");
           if (!st.parentNode) card.insertBefore(st, card.querySelector(".status") || null);
