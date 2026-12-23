@@ -79,6 +79,10 @@
   .kin small{display:block;color:var(--muted);font-size:13px}.kin>b{display:block;font-family:Georgia,serif;font-size:21px;font-weight:600;color:var(--gold);line-height:1.25;margin:2px 0}.kin>b::first-letter{text-transform:uppercase}
   .kin span{display:block;font-size:14px;color:#cfd6f3;line-height:1.45}.kin em{display:block;font-style:normal;font-size:13.5px;color:#ffc9a3;margin:2px 0}
   .kb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kb button{font:inherit;font-size:13.5px;min-height:36px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer}.kb button:hover{border-color:rgba(255,217,138,.6)}
+  .port{margin:0 0 10px;font-size:16px;line-height:1.6;color:#e6eafc}.port p{margin:0 0 10px}.port h4{margin:12px 0 3px;font-size:14px;font-weight:600;color:var(--gold)}
+  .port summary{min-height:44px;display:flex;align-items:center;color:var(--gold);cursor:pointer;font-size:15px}.port summary::-webkit-details-marker{display:none}.port summary:after{content:"▾";margin-left:7px;transition:transform .2s}.port details[open] summary:after{transform:rotate(180deg)}
+  .port .facts li{font-size:15px}
+  a.more.gold{margin-top:4px;background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:600;margin-right:6px}
   #list button.row i{display:block;font-style:normal;font-size:13px;color:var(--gold);opacity:.85}
   #bView{left:14px;bottom:62px;display:flex;align-items:center;gap:11px;min-height:52px;padding:7px 18px 7px 14px;border-radius:999px;border:1px solid rgba(255,217,138,.45);background:rgba(14,18,40,.86);color:var(--text);font:inherit;text-align:left;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(255,217,138,.16)}
   #bView>i{font-style:normal;color:var(--gold);font-size:20px}#bView small{display:block;font-size:12px;color:var(--muted)}#bView b{font-size:16px;font-weight:600}
@@ -122,7 +126,7 @@
     #top{top:8px;left:8px;right:8px;gap:6px}
     .brand{width:100%;flex-direction:row;align-items:baseline;gap:10px}.brand b{font-size:17px}
     #search{flex:1}#q{width:100%;padding:7px 12px 7px 30px;font-size:14px}#res{width:100%}
-    .btn .t{display:none}.btn{padding:7px 11px;font-size:16px}
+    #bTab{display:none}.btn .t{display:none}.btn{padding:7px 11px;font-size:16px}
     #legend .chip:not(#lgT){display:none}#legend.open .chip{display:flex}
     #hint{top:100px;font-size:13px;width:90%}
     #zoom{right:8px;bottom:8px}body.pan #zoom{display:none}
@@ -151,6 +155,7 @@
   <div id="search"><input id="q" placeholder="Знайти людину…" autocomplete="off" aria-label="Знайти людину"><div id="res"></div></div>
   <button class="btn" id="bList" title="Список усіх людей" aria-label="Список усіх людей">☰<span class="t"> Список</span></button>
   <button class="btn" id="bFact" title="Випадковий факт" aria-label="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
+  <a class="btn" id="bBook" href="../knyha/" title="Книга роду: читати підряд" aria-label="Книга роду" style="text-decoration:none"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round"><path d="M12 6C9.500 4.200 6 4 3 4.600V19c3-.6 6.500-.4 9 1.400 2.500-1.800 6-2 9-1.400V4.600C18 4 14.500 4.200 12 6zM12 6v14.400"/></svg><span class="t"> Книга</span></a>
   <a class="btn" id="bTab" href="../tablytsia/" title="Родовідна таблиця предків — для друку" aria-label="Родовідна таблиця" style="text-decoration:none">▦<span class="t"> Таблиця</span></a>
   <button class="btn" id="bAll" title="Усе дерево" aria-label="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
@@ -167,6 +172,7 @@
 
 <script src="data.js"></script>
 <script src="kin.js?v=1"></script>
+<script src="../assets/portrety.js" defer></script>
 <script>
 (() => {
 const SP = 120, GAP = 110, FGAP = 130, LCOL = 140, LROW = 54; let ROWH = 320;
@@ -493,11 +499,19 @@ function relText(id) { const p = P[id], par = (p.p || []).filter(q => P[q]), sib
 function autoFact(id) { const p = P[id]; const par = (p.p || []).filter(q => P[q]);
   if (par.length) return [`${p.d ? p.d + ". " : ""}Дитина: ${par.map(q => P[q].n).join(" і ")}.`];
   if (p.sp.length) return [`${p.sp.map(q => P[q].n).join(", ")} — подружжя.`]; return []; }
-function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoFact(id);
+// портрет із книги: «Хто це» одразу, час і певність — під «Докладніше»
+const safe = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function portrait(id, facts) { const t = (window.RODOVID_PORTRETY || {})[id]; if (!t) return ""; let who = "", rest = [], sure = "";
+  t.split("\n").forEach(l => { const m = l.match(/^\*\*(.+?):\*\*\s*(.*)$/); if (!m) { if (l.trim()) rest.push(["", l]); return; } if (m[1] === "Хто це") who = m[2]; else if (m[1] === "Певність") sure = m[2]; else rest.push([m[1], m[2]]); });
+  const cap = x => x[0].toUpperCase() + x.slice(1), row = ([h, x]) => `${h ? `<h4>${safe(h)}</h4>` : ""}<p>${safe(cap(x))}</p>`, open = K.rel(ST.ya, id).unsure && sure;
+  return `<div class="port">${who ? `<p>${safe(who)}</p>` : ""}${open ? row(["Певність", sure]) : ""}${rest.length || sure || facts ? `<details><summary>Докладніше</summary>${rest.map(row).join("")}${sure && !open ? row(["Певність", sure]) : ""}${facts ? `<h4>Що відомо з документів і спогадів</h4>${facts}` : ""}</details>` : ""}</div>`; }
+const inBook = id => K.above("taras")[id] >= 2; // у книзі є сторінка кожного прямого предка від дідусів і бабусь
+function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoFact(id), factsHtml = facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`, port = portrait(id, p.x.length ? factsHtml : "");
   pc.innerHTML = `${p.ph ? `<img class="ph" src="${p.ph}" alt="">` : ""}
     <h2>${p.n}</h2><div class="dates">${p.d || ""}</div>${kinBlock(id)}
     <div class="tags"><span class="tag" style="border-color:${FAMS[p.f].color};color:${FAMS[p.f].color}">${FAMS[p.f].name}</span>${p.b.map(b => `<span class="tag ${BADGE[b][1]}">${BADGE[b][0]}</span>`).join("")}</div>
-    ${facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`}
+    ${port || factsHtml}
+    ${inBook(id) ? `<a class="more gold" href="../knyha/#p-${id}">Читати в книзі роду →</a>` : ""}
     ${p.s ? `<div class="srcline">Джерело: ${p.s}</div>` : ""}
     <div class="rel">${relText(id)}</div>
     ${SECT[p.f] ? `<a class="more" href="../${SECT[p.f][0]}#::${encodeURIComponent(p.n)}">Читати в розділі «${SECT[p.f][1]}» →</a>` : ""}`;

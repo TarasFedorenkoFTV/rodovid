@@ -496,6 +496,7 @@ const NEPEVNI = {
   yerof_k: ["lev_k", "feod_k"],           // Єрофій — Лев і Феодосія
   ivan_b: ["ivan_fb", "uliana_b"],        // Іван Іванович Бойко — Іван Федорович і Уляна
   ilarion: ["yevh_shp"],                  // Іларіон — мати Євгенія
+  ivan_fb: ["yevd_fb"],                   // Іван Федорович — мати Євдокія чи перша дружина Дарія
   // бічні гілки
   sekleta_fy: ["ilarion", "khrystia"], nastia_fd: ["yakym_fd"], mykh_i: ["ivan_y"], stepan_i: ["ivan_y"], andrii_d: ["domet"],
 };
