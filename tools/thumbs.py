@@ -48,7 +48,7 @@ def run():
         html2 = re.sub(r'(<figure[^>]*><a )href="([^"]+)"><img src="([^"]+)"', lambda m: fix(m, FIG_W), html2)
         if html2 != html:
             open(page, "wb").write(html2.encode("utf-8"))
-    print("зроблено мініатюр:", total)
+    print("thumbnails made:", total)
 
 if __name__ == "__main__":
     sys.exit(run())

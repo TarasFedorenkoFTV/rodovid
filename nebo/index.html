@@ -38,7 +38,10 @@
   .chip{display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(8px);color:var(--text)}
   .chip.on{border-color:rgba(255,255,255,.55)}
   .chip i{font-style:normal;font-size:12px}
-  #hint{position:fixed;z-index:4;left:50%;bottom:62px;transform:translateX(-50%);color:#dfe4fb;background:rgba(10,13,30,.82);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:13.5px;line-height:1.45;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center;max-width:92%}
+  #subs{left:14px;bottom:56px;display:none;gap:6px;max-width:calc(100% - 90px);overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:2px 0}
+  #subs::-webkit-scrollbar{display:none}
+  #subs .chip{flex:none;font-family:inherit}
+  #hint{position:fixed;z-index:4;left:50%;top:78px;transform:translateX(-50%);color:#dfe4fb;background:rgba(10,13,30,.82);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:13.5px;line-height:1.45;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center;max-width:92%}
   #zoom{right:14px;bottom:62px;display:flex;flex-direction:column;gap:6px}
   #zoom .btn{width:44px;height:44px;padding:0;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
   body.pan #zoom{right:414px;bottom:112px}
@@ -78,12 +81,12 @@
     #search{flex:1}#q{width:100%;padding:7px 12px 7px 30px;font-size:14px}#res{width:100%}
     .btn .t{display:none}.btn{padding:7px 11px;font-size:16px}
     #legend .chip:not(#lgT){display:none}#legend.open .chip{display:flex}
-    #hint{bottom:60px;font-size:13px;width:90%}
+    #hint{top:100px;font-size:13px;width:90%}
     #zoom{right:8px;bottom:8px}body.pan #zoom{display:none}
     #list{width:100%;border-right:0}
     #panel{top:auto;bottom:0;height:50%;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%)}
     #panel.open{transform:none}
-    #legend{bottom:10px}
+    #legend{bottom:10px}#subs{left:8px;bottom:52px;max-width:calc(100% - 70px)}
     .chip{padding:7px 11px;font-size:13px}
   }
 </style>
@@ -102,6 +105,7 @@
   <a class="btn" id="bTab" href="../tablytsia/" title="Родовідна таблиця предків — для друку" aria-label="Родовідна таблиця" style="text-decoration:none">▦<span class="t"> Таблиця</span></a>
   <button class="btn" id="bAll" title="Усе дерево" aria-label="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
+<div id="subs" class="ui" aria-label="Прізвища вибраного роду"></div>
 <div id="legend" class="ui"></div>
 <div id="hint">Тягніть — зсув · права кнопка або Shift — обертання · коліщатко — наближення · натисніть на зорю</div>
 <div id="zoom" class="ui"><button class="btn" id="zIn" aria-label="Наблизити" title="Наблизити">+</button><button class="btn" id="zOut" aria-label="Віддалити" title="Віддалити">−</button></div>
@@ -111,11 +115,22 @@
 <script src="data.js"></script>
 <script>
 (() => {
-const SP = 120, GAP = 110, ROWH = 320, LCOL = 140, LROW = 54;
+const SP = 120, GAP = 110, FGAP = 130, LCOL = 140, LROW = 54; let ROWH = 320;
 const ids = Object.keys(PEOPLE);
 const P = PEOPLE;
 ids.forEach(id => { const p = P[id]; p.id = id; p.b = p.b || []; p.x = p.x || []; p.kids = []; p.sp = []; });
 ids.forEach(id => (P[id].p || []).forEach(pid => P[pid] && P[pid].kids.push(id)));
+
+// ---------- підроди: прізвища всередині роду (окремі сузір'я, підписи й фільтр) ----------
+// Береться з необов'язкового поля sf, а як його нема — з прізвища в імені.
+function plural(w) { return w.replace(/(ськ|цьк|зьк)(ий|а)$/, "$1і").replace(/н(ій|я)$/, "ні").replace(/ий$/, "і").replace(/ова$/, "ові").replace(/ко$/, "ки").replace(/[ая]$/, "и").replace(/ь$/, "і").replace(/([бвгґджзклмнпрстфхцчшщ])$/, "$1и"); }
+function subOf(p) { if (p.sf) return p.sf; if (p.f === "oth") return null;
+  const maiden = p.n.match(/дівоче\s+([^\s,()]+)/); if (maiden) return plural(maiden[1]);
+  const w = p.n.replace(/\(.*?\)|«.*?»/g, " ").split(",")[0].trim().split(/\s+/); if (w.length < 2) return null;
+  const last = w[w.length - 1]; if (/(ович|евич|ич|івна|ївна|овна|ична)$/i.test(last) || !/^[А-ЯІЇЄҐ]/.test(last)) return null;
+  return plural(last); }
+const SUBS = {}; ids.forEach(id => { const p = P[id]; p.sub = subOf(p); if (p.sub) { p.sub = p.f + "|" + p.sub; (SUBS[p.sub] = SUBS[p.sub] || []).push(id); } });
+Object.keys(SUBS).forEach(k => { if (SUBS[k].length < 2) { SUBS[k].forEach(id => P[id].sub = null); delete SUBS[k]; } });
 
 // ---------- одиниці (подружжя) ----------
 // подружжя з ROWS
@@ -128,7 +143,7 @@ ROWS.forEach((row, g) => row.forEach(m => m.forEach(id => P[id].g = g)));
 const units = [];
 ROWS.forEach((row, g) => row.forEach((m, i) => {
   if (m.length === 1 && STACK.has(m[0])) return;
-  const u = { m, g, w: (m.length - 1) * SP, x: 0 };
+  const lead = m.find(id => P[id].f !== "oth"), u = { m, g, w: (m.length - 1) * SP, x: 0, key: lead ? (P[lead].sub || P[lead].f) : "oth" };
   m.forEach((id, j) => { P[id].u = u; P[id].off = (j - (m.length - 1) / 2) * SP; });
   units.push(u);
 }));
@@ -142,7 +157,7 @@ const px = id => P[id].u.x + P[id].off;
 function srcX(c) { const ps = (P[c].p || []).filter(q => P[q]); if (!ps.length) return null; return ps.reduce((s, q) => s + px(q), 0) / ps.length; }
 function resolve(r, desired) {
   // кластерне злиття: мінімізує відхилення за умови порядку й мінімальних відстаней
-  const n = r.length, sep = i => (r[i].w + r[i + 1].w) / 2 + GAP + SP * 0.4;
+  const n = r.length, sep = i => (r[i].w + r[i + 1].w) / 2 + GAP + SP * 0.4 + (r[i].key !== r[i + 1].key ? FGAP : 0); // між різними родами — ширший проміжок
   const off = [0]; for (let i = 1; i < n; i++) off[i] = off[i - 1] + sep(i - 1);
   const cl = [];
   for (let i = 0; i < n; i++) {
@@ -170,6 +185,10 @@ function sweep(dir) {
 }
 for (let i = 0; i < 14; i++) { sweep(1); sweep(-1); }
 sweep(1);
+// висота рядів підлаштовується під екран: дерево займає і ширину, і висоту, а не тонку смужку
+{ let a = 1e9, b = -1e9; units.forEach(u => { a = Math.min(a, u.x - u.w / 2); b = Math.max(b, u.x + u.w / 2); });
+  const asp = Math.max(.9, Math.min(2.3, (innerWidth - 50) / Math.max(300, innerHeight - 190)));
+  ROWH = Math.max(300, Math.min(680, (b - a) / asp / (ROWS.length - .2))); }
 ids.forEach(id => { const p = P[id]; if (STACK.has(id)) return; p.X = px(id); p.Y = p.g * ROWH + (p.u.m.some(q => P[q].k) ? 0 : Math.sin(p.u.x * 0.013 + p.g * 1.7) * 26); p.r = p.k ? 12 : (p.f === "oth" ? 6.5 : 8.5); p.tw = Math.random() * 6.28; });
 Object.keys(leafGroups).forEach(k => { const ps = k.split("+"), L = leafGroups[k], n = L.length, cols = n > 3 ? 2 : 1;
   const sx = ps.reduce((a, q) => a + P[q].X, 0) / ps.length, sy = P[ps[0]].Y;
@@ -186,6 +205,11 @@ let cX = 0, cY = 0, cZ = 0; ids.forEach(id => { cX += P[id].X; cY += P[id].Y; cZ
 cX /= ids.length; cY /= ids.length; cZ /= ids.length;
 ids.forEach(id => { P[id].X -= cX; P[id].Y -= cY; P[id].Z -= cZ; });
 const GEN_Y = ROWS.map((_, g) => g * ROWH - cY);
+
+// назви сузір'їв: над найстаршими людьми кожного прізвища
+const GROUPS = Object.keys(SUBS).filter(k => SUBS[k].length >= 3).map(k => { const L = SUBS[k], g0 = Math.min(...L.map(id => P[id].g)), top = L.filter(id => P[id].g === g0);
+  return { k, f: k.split("|")[0], name: k.split("|")[1], ids: new Set(L), X: top.reduce((a, id) => a + P[id].X, 0) / top.length, Y: Math.min(...top.map(id => P[id].Y)) - 105, Z: top.reduce((a, id) => a + P[id].Z, 0) / top.length }; });
+const short = n => { const w = n.replace(/\s*\(.*?\)|\s*«.*?»/g, "").split(",")[0].trim().split(/\s+/); return w.length >= 3 ? w[0] + " " + w[w.length - 1] : w.join(" "); };
 
 // ---------- ребра ----------
 const edges = [];
@@ -231,18 +255,18 @@ function axes() { const yw = cam.yaw + sway + tiltY, c = Math.cos(yw), s = Math.
 function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH() { return panelOpen() && W <= 700 ? H * .5 : 0; }
 function fit(list, instant, yaw, pitch) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, z = 0;
   list.forEach(id => { const p = P[id]; a = Math.min(a, p.X); b = Math.max(b, p.X); c = Math.min(c, p.Y); d = Math.max(d, p.Y); z += p.Z; });
-  const aw = W - panelW() - 80, ah = H - panelH() - 170, bw = Math.max(400, b - a), bh = Math.max(400, d - c);
+  const aw = W - panelW() - 56, ah = H - panelH() - TOPH - 104, bw = Math.max(400, b - a), bh = Math.max(400, d - c);
   // на вузькому екрані велике дерево не втискаємо по ширині (вийшла б цятка): показуємо по висоті, далі гортають пальцем
-  const dist = Math.max(bw * F / aw * (W < 700 && list.length > 60 ? .34 : 1), bh * F / ah) * 1.18 + 400;
+  const dist = Math.max(bw * F / aw * (W < 700 && list.length > 60 ? .34 : 1), bh * F / ah) * 1.06 + 80;
   const tx = (a + b) / 2, ty = (c + d) / 2, tz = z / list.length;
-  const ax = axes(), ox = panelW() / 2 * dist / F, oy = (panelH() / 2 - 25) * dist / F;
+  const ax = axes(), ox = panelW() / 2 * dist / F, oy = (H / 2 - (TOPH + 34 + ah / 2)) * dist / F;
   fly({ tx: tx + ax.r[0] * ox + ax.u[0] * oy, ty: ty + ax.u[1] * oy, tz: tz + ax.r[2] * ox + ax.u[2] * oy, d: dist, yaw: yaw ?? cam.yaw, pitch: pitch ?? cam.pitch }, instant ? 0 : 1300); }
 let anim = null;
 function fly(to, ms = 1300) { if (!ms) { Object.assign(cam, to); anim = null; return; } anim = { from: { ...cam }, to, t0: performance.now(), ms }; }
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 // ---------- стан ----------
-let sel = null, hover = null, hl = null, famHl = null, t0 = performance.now(), flowEdges = new Set();
+let sel = null, hover = null, hl = null, famHl = null, subHl = null, t0 = performance.now(), flowEdges = new Set();
 const REVEAL = .33;
 function lineage(id, up = true, down = true) { const s = new Set([id]);
   const goUp = q => (P[q].p || []).forEach(r => { if (P[r] && !s.has(r)) { s.add(r); goUp(r); } });
@@ -272,7 +296,7 @@ function drawBg(t) {
     const lg = bx.createLinearGradient(tx, ty, x, y); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(1, `rgba(255,245,220,${.9 * (1 - k)})`);
     bx.strokeStyle = lg; bx.lineWidth = 2; bx.beginPath(); bx.moveTo(tx, ty); bx.lineTo(x, y); bx.stroke(); } }
 }
-function vis(id) { if (ONLY && !MYLINE.has(id)) return 0; if (hl && !hl.has(id)) return .12; if (famHl && P[id].f !== famHl) return .14; return 1; }
+function vis(id) { if (ONLY && !MYLINE.has(id)) return 0; if (hl && !hl.has(id)) return .12; if (subHl ? P[id].sub !== subHl : famHl && P[id].f !== famHl) return .14; return 1; }
 function reveal(t, g) { return Math.max(0, Math.min(1, (t - g * REVEAL - .3) / .7)); }
 function fog(zc) { return Math.max(.28, Math.min(1, 1.35 - (zc - cam.d) / 2600)); }
 const LABELS = [], SCR = {}; let MYLINE = new Set(), ONLY = false; // ONLY — показувати лише прямих предків Тараса
@@ -324,27 +348,35 @@ function drawSky(t) {
     if (p.b.includes("war")) { cx.fillStyle = `rgba(255,107,107,${a})`; cx.fillText("★", bxp, by); bxp += bs; }
     if (p.b.includes("rep")) { cx.fillStyle = `rgba(200,206,220,${a})`; cx.fillText("⛓", bxp, by); bxp += bs; }
     if (p.b.includes("hol")) { cx.fillStyle = `rgba(232,214,173,${a})`; cx.fillText("✝", bxp, by); }
-    const show = isH || isS || ONLY || (p.k ? s > .1 : p.f === "oth" ? s > .4 : s > .22) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
+    // підписи за наближенням: здалеку — лише прямі предки (і назви сузір'їв), ближче — всі з родів, ще ближче — усі
+    const mine = MYLINE.has(id), picked = (subHl ? p.sub === subHl : famHl && p.f === famHl);
+    const show = isH || isS || ONLY || (s < .2 ? mine : s < .36 ? p.f !== "oth" : true) || (picked && s > .1) || (hl && hl.has(id) && (hl.size < 60 || s > .18));
     if (show) { const fs = (isH || isS ? 1.1 : 1) * Math.max(p.k ? 13 : 12, Math.min(p.k ? 17 : 15, (p.k ? 19 : 16) * s));
-      const nm = p.k || s > .5 || isH || isS ? p.n : p.n.split(" ")[0];
+      const nm = s > .5 || isH || isS ? p.n : mine || p.k || picked ? short(p.n) : p.n.split(" ")[0];
       const sub = (s > .55 || isH || isS) && p.d ? p.d : "";
-      const pr = (isS ? 1000 : isH ? 900 : 0) + (hl && hl.has(id) ? 200 : 0) + (p.k ? 100 : 0) + (p.k && p.p ? 30 : 0) + (MYLINE.has(id) ? 60 : 0) + (p.f === "oth" ? 0 : 20) - zc / 1000;
+      const pr = (isS ? 1000 : isH ? 900 : 0) + (hl && hl.has(id) ? 200 : 0) + (p.k ? 100 : 0) + (p.k && p.p ? 30 : 0) + (mine ? 60 : 0) + (picked ? 40 : 0) + (p.f === "oth" ? 0 : 20) + p.g * 1.5 - zc / 1000;
       LABELS.push({ X, Y: Y + R * 2.4 + fs, fs, nm, sub, a: isS || isH ? 1 : vis(id) * rv * Math.max(fa, .82), k: p.k, pr }); }
     cx.globalAlpha = 1; });
+  // назви сузір'їв: добре видно здалеку, тьмянішають зблизька
+  GROUPS.forEach(G => { const q = proj(G.X, G.Y, G.Z); if (!q || q[0] < -60 || q[0] > W + 60 || q[1] < 0 || q[1] > H) return;
+    if (ONLY && ![...G.ids].some(id => MYLINE.has(id))) return; const rv = reveal(t, 3); if (rv <= 0) return;
+    const s = q[2], dim = hl || (subHl ? subHl !== G.k : famHl && famHl !== G.f), a = rv * (dim ? .16 : s < .45 ? .95 : Math.max(.4, .95 - (s - .45) * 1.1));
+    LABELS.push({ X: q[0], Y: q[1], fs: Math.max(12, Math.min(22, 9 + 26 * s)), nm: G.name.toUpperCase(), sub: "", a, k: 1, pr: dim ? 5 : 500 - (G.ids.size < 5 ? 30 : 0), c: FAMS[G.f].color, grp: 1 }); });
   LABELS.sort((a, b) => b.pr - a.pr); const boxes = [[0, 0, W, TOPH]]; // під верхніми кнопками підписів не малюємо
   // підписи: темна обвідка літер і м'яка підкладка, щоб ім'я читалося поверх ліній і зір; не вилазять за край екрана
   cx.textAlign = "center"; cx.lineJoin = "round"; const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-  LABELS.forEach(L => { const f1 = `${L.k ? 600 : 500} ${L.fs}px ${FONT}`, sfs = Math.max(11, L.fs * .8), f2 = `${sfs}px ${FONT}`;
+  LABELS.forEach(L => { if ("letterSpacing" in cx) cx.letterSpacing = L.grp ? "2px" : "0px"; const f1 = `${L.grp ? 700 : L.k ? 600 : 500} ${L.fs}px ${FONT}`, sfs = Math.max(11, L.fs * .8), f2 = `${sfs}px ${FONT}`;
     cx.font = f1; let w = cx.measureText(L.nm).width; if (L.sub) { cx.font = f2; w = Math.max(w, cx.measureText(L.sub).width); }
     const bw = w + 14, h = L.fs * 1.3 + (L.sub ? sfs * 1.3 : 0), X = Math.max(bw / 2 + 3, Math.min(W - bw / 2 - 3, L.X));
     const b = [X - bw / 2, L.Y - L.fs * 1.02, X + bw / 2, L.Y - L.fs * 1.02 + h];
-    if (L.pr < 900 && boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; boxes.push(b);
-    cx.globalAlpha = L.a * (L.pr >= 900 ? .88 : .5); cx.fillStyle = "#050714"; cx.beginPath();
+    if (L.pr < 900 && boxes.some(q => b[0] - 5 < q[2] && b[2] + 5 > q[0] && b[1] - 2 < q[3] && b[3] + 2 > q[1])) return; boxes.push(b);
+    cx.globalAlpha = L.a * (L.pr >= 900 ? .88 : L.grp ? .3 : .5); cx.fillStyle = "#050714"; cx.beginPath();
     if (cx.roundRect) cx.roundRect(b[0], b[1], bw, h, 7); else cx.rect(b[0], b[1], bw, h); cx.fill();
     cx.globalAlpha = L.a; cx.font = f1; cx.lineWidth = 3; cx.strokeStyle = "rgba(3,4,14,.9)"; cx.strokeText(L.nm, X, L.Y);
-    cx.fillStyle = L.k ? "#fff6df" : "#f1f3ff"; cx.fillText(L.nm, X, L.Y);
+    cx.fillStyle = L.c || (L.k ? "#fff6df" : "#f1f3ff"); cx.fillText(L.nm, X, L.Y);
     if (L.sub) { cx.font = f2; cx.strokeText(L.sub, X, L.Y + sfs * 1.25); cx.fillStyle = "#c3cbee"; cx.fillText(L.sub, X, L.Y + sfs * 1.25); }
     cx.globalAlpha = 1; });
+  if ("letterSpacing" in cx) cx.letterSpacing = "0px";
   LABELS.length = 0;
 }
 function frame(now) { const t = (now - t0) / 1000;
@@ -383,7 +415,7 @@ function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoF
   pc.querySelectorAll(".p").forEach(el => el.onclick = () => select(el.dataset.id, true)); }
 function closePanel() { panel.classList.remove("open"); document.body.classList.remove("pan"); }
 document.getElementById("close").onclick = () => select(null);
-function select(id, flyTo) { if (id && ONLY && !MYLINE.has(id)) setOnly(false); sel = id; famHl = null; legendState(); lastInput = (performance.now() - t0) / 1000;
+function select(id, flyTo) { if (id && ONLY && !MYLINE.has(id)) setOnly(false); sel = id; famHl = null; subHl = null; legendState(); lastInput = (performance.now() - t0) / 1000;
   if (!id) { setHL(null); closePanel(); history.replaceState(null, "", location.pathname); return; }
   const set = lineage(id); P[id].sp.forEach(q => set.add(q)); setHL(set); openPanel(id);
   history.replaceState(null, "", "#" + id);
@@ -443,8 +475,8 @@ q.addEventListener("blur", () => setTimeout(() => res.style.display = "none", 15
 
 const bMe = document.getElementById("bMe");
 function setOnly(v) { ONLY = v; bMe.classList.toggle("on", v); bMe.setAttribute("aria-pressed", v); }
-bMe.onclick = () => { setOnly(!ONLY); select(null); lastInput = touch(); fit(ONLY ? [...MYLINE] : ids, false, ONLY ? -.12 : -.2, ONLY ? .08 : .1); };
-document.getElementById("bAll").onclick = () => { setOnly(false); select(null); fit(ids, false, -.2, .1); };
+bMe.onclick = () => { setOnly(!ONLY); select(null); lastInput = touch(); fit(ONLY ? [...MYLINE] : ids, false, ONLY ? -.08 : -.1, .06); };
+document.getElementById("bAll").onclick = () => { setOnly(false); select(null); fit(ids, false, -.1, .06); };
 const withFacts = ids.filter(id => P[id].x.length >= 2);
 document.getElementById("bFact").onclick = () => select(withFacts[Math.floor(Math.random() * withFacts.length)], true);
 
@@ -453,15 +485,21 @@ const legend = document.getElementById("legend");
 legend.innerHTML = `<span class="chip" id="lgT">◎ Позначки</span>` + Object.keys(FAMS).map(f => `<span class="chip" data-f="${f}"><span class="dot" style="color:${FAMS[f].color};background:${FAMS[f].color}"></span>${FAMS[f].name}</span>`).join("")
   + `<span class="chip" style="cursor:default"><i style="color:#ff6b6b">★</i>війна <i>⛓</i>репресії <i>✝</i>Голодомор</span>`;
 document.getElementById("lgT").onclick = () => legend.classList.toggle("open");
-function legendState() { legend.querySelectorAll("[data-f]").forEach(el => el.classList.toggle("on", el.dataset.f === famHl)); }
-legend.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { const f = el.dataset.f; sel = null; setHL(null); closePanel();
-  famHl = famHl === f ? null : f; legendState(); if (famHl) fit(ids.filter(id => P[id].f === f)); });
+// другий рядок: прізвища всередині вибраного роду
+const subsEl = document.getElementById("subs");
+function legendState() { legend.querySelectorAll("[data-f]").forEach(el => el.classList.toggle("on", el.dataset.f === famHl));
+  const L = famHl ? Object.keys(SUBS).filter(k => k.split("|")[0] === famHl).sort((a, b) => SUBS[b].length - SUBS[a].length) : [];
+  subsEl.style.display = L.length > 1 ? "flex" : "none"; if (L.length < 2) { subsEl.innerHTML = ""; return; }
+  subsEl.innerHTML = L.map(k => `<button class="chip${k === subHl ? " on" : ""}" data-s="${k}"><span class="dot" style="color:${FAMS[famHl].color};background:${FAMS[famHl].color}"></span>${k.split("|")[1]} · ${SUBS[k].length}</button>`).join("");
+  subsEl.querySelectorAll("[data-s]").forEach(el => el.onclick = () => { subHl = subHl === el.dataset.s ? null : el.dataset.s; legendState(); lastInput = touch(); fit(subHl ? SUBS[subHl] : ids.filter(id => P[id].f === famHl)); }); }
+legend.querySelectorAll("[data-f]").forEach(el => el.onclick = () => { const f = el.dataset.f; sel = null; setHL(null); closePanel(); history.replaceState(null, "", location.pathname);
+  famHl = famHl === f ? null : f; subHl = null; legendState(); if (famHl) fit(ids.filter(id => P[id].f === f)); });
 
 MYLINE = lineage("taras", true, false);
 // старт: проліт крізь небо до дерева
 const startSet = W < 700 ? ["mykh_y", "kyl", "semen", "anton", "marusia", "nina"] : ids;
 if (W < 700) document.getElementById("hint").textContent = "Тягніть пальцем · два пальці — наближення · нахиліть телефон · торкніться зорі";
-fit(startSet, true, -.2, .1); const target = { ...cam };
+fit(startSet, true, -.1, .06); const target = { ...cam };
 Object.assign(cam, { d: target.d * 3, yaw: target.yaw - .9, pitch: .45 });
 fly(target, CALM ? 0 : 4200);
 requestAnimationFrame(frame);
