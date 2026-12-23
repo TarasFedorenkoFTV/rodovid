@@ -434,3 +434,4 @@ section[hidden]{display:none}
 .tocbox{margin:0 0 22px}.tocbox summary{font:600 16px var(--sans);color:var(--green);cursor:pointer;padding:12px 16px;background:var(--soft);border-radius:12px}.tocbox .minitoc{margin:10px 0 0}
 @media print{.morebtn,.tocbox{display:none!important}.more[hidden]{display:block!important;content-visibility:visible!important;height:auto!important;overflow:visible!important}}
 .story h3[id]{scroll-margin-top:112px} /* щоб дата над заголовком не ховалася під меню */
+h3.found{box-shadow:none;margin-top:4px}
