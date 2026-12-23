@@ -143,6 +143,7 @@
         [].forEach.call(d.querySelectorAll("figure > a > img"), function (im) { var a = im.parentNode, fc = a.parentNode.querySelector("figcaption"), alt = im.getAttribute("alt") || "";
           items.push({ br: pg.p.u, href: abs(a.getAttribute("href")), src: abs(im.getAttribute("src")), alt: alt, cap: "<b>" + esc(alt || text(fc)) + "</b>" + (fc && alt && text(fc) !== alt ? esc(text(fc)) : ""), y: yearOf(alt) || yearOf(text(fc)) }); });
       });
+      var seen = {}; items = items.filter(function (i) { if (seen[i.href]) return false; seen[i.href] = 1; return true; }); // той самий скан у картці й у тексті — один раз
       var fb = "", fc = "";
       var cents = {}; items.forEach(function (i) { if (i.y) cents[Math.floor(i.y / 100) + 1] = 1; });
       var RN = { 17: "XVII ст.", 18: "XVIII ст.", 19: "XIX ст.", 20: "XX ст.", 21: "XXI ст." };
