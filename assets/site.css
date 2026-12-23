@@ -413,3 +413,16 @@ section[hidden]{display:none}
 .km-two i{display:block;font-style:normal;font-size:13px;color:var(--muted);margin:0 0 6px}.km-two i::before,.km-two span+span::before{content:"↓";display:block;color:var(--gold);font-size:16px;line-height:1.2}
 .km-two span+span{margin-top:24px;position:relative}.km-two span+span::before{position:absolute;left:0;right:0;top:-23px}.km-key{border-color:var(--gold)!important}
 .kinmap figcaption{margin-top:12px;color:var(--muted);font-size:13.5px}
+/* карта «Куди вивезли» */
+.mapnote{background:var(--soft);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 18px;font:14px var(--sans);color:var(--muted)}.maplegend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px}
+.mapfig{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.mapfig figcaption{font:14px/1.45 var(--sans);color:var(--muted);padding:6px 6px 4px}
+.mapde{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;font-family:var(--sans)}
+.mapde .land{fill:var(--soft);stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}.mapde .river{fill:none;stroke:#8fb4c9;stroke-width:2;stroke-linejoin:round;opacity:.8}
+.mapde .city{fill:var(--muted)}.mapde .ct{font-size:17px;fill:var(--muted)}
+.mapde a text{font-size:21px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}.mapde a circle{fill:var(--c);stroke:var(--card);stroke-width:2}.mapde a line{stroke:var(--c);stroke-width:1.5}
+.mapde a:hover text,.mapde a:focus text{text-decoration:underline}
+.mapcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mapcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:14px 18px}.mapcard:target{box-shadow:0 0 0 3px var(--gold)}
+.mapcard h3{margin:0;font-size:20px;font-weight:normal}.mapcard .when{font:14px/1.45 var(--sans);color:var(--muted);margin:4px 0 8px}.mapcard ul{margin:0 0 10px;padding-left:18px}.mapcard li{margin:2px 0}.mapcard>a{font:15px var(--sans)}
+@media print{.mapde{max-width:120mm}.mapcard{break-inside:avoid}.mapcards{grid-template-columns:1fr 1fr}}
