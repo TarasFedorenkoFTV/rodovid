@@ -12,7 +12,7 @@
     "fedorenky/": { t: "Федоренки й Бойки", c: "#1d4a5c", f: ["fed", "fyl", "boy"] }
   };
   var YEAR = /(1[5-9]\d\d|20[0-2]\d)/;
-  function yearOf(s) { var m = (s || "").match(YEAR); return m ? +m[1] : null; }
+  function yearOf(s) { var m = (s || "").match(YEAR); if (m) return +m[1]; m = (s || "").match(/\b(XXI|XX|XIX|XVIII|XVII|XVI|XV)\s+століття/); return m ? { XV: 1401, XVI: 1501, XVII: 1601, XVIII: 1701, XIX: 1801, XX: 1901, XXI: 2001 }[m[1]] : null; }
   function text(n) { return n ? n.textContent.replace(/\s+/g, " ").trim() : ""; }
   function frag(t) { var m = t.match(/^\S+(\s+\S+){0,4}/); return m ? ":~:text=" + encodeURIComponent(m[0]).replace(/-/g, "%2D") : ""; }
   function secId(n) { var s = n.closest("[id]"); return s && s.id !== "zmist" && s.tagName !== "BODY" ? s.id : ""; }
