@@ -426,3 +426,10 @@ section[hidden]{display:none}
 .mapcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:14px 18px}.mapcard:target{box-shadow:0 0 0 3px var(--gold)}
 .mapcard h3{margin:0;font-size:20px;font-weight:normal}.mapcard .when{font:14px/1.45 var(--sans);color:var(--muted);margin:4px 0 8px}.mapcard ul{margin:0 0 10px;padding-left:18px}.mapcard li{margin:2px 0}.mapcard>a{font:15px var(--sans)}
 @media print{.mapde{max-width:120mm}.mapcard{break-inside:avoid}.mapcards{grid-template-columns:1fr 1fr}}
+/* «Читати далі» в довгих розповідях і згорнутий зміст розділу */
+.more[hidden]{display:none}
+@supports (content-visibility:hidden){.more[hidden="until-found"]{display:block;content-visibility:hidden;height:0;overflow:hidden}}
+.morebtn{appearance:none;display:block;margin:14px 0 0;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--green);font:600 15px var(--sans);cursor:pointer}
+.morebtn:hover{border-color:var(--muted)}.morebtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.tocbox{margin:0 0 22px}.tocbox summary{font:600 16px var(--sans);color:var(--green);cursor:pointer;padding:12px 16px;background:var(--soft);border-radius:12px}.tocbox .minitoc{margin:10px 0 0}
+@media print{.morebtn,.tocbox{display:none!important}.more[hidden]{display:block!important;content-visibility:visible!important;height:auto!important;overflow:visible!important}}

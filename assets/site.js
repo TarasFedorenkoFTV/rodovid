@@ -50,7 +50,7 @@
   doc.addEventListener("DOMContentLoaded", function () {
     var main = doc.querySelector("main") || doc.querySelector("section");
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
-    setupAnchors(); setupTabs(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupMarks();
+    setupAnchors(); setupTabs(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupLong(); setupMarks();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
     // перед друком довантажуємо «ледачі» картинки, щоб вони потрапили на папір
     window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
@@ -263,6 +263,8 @@
         if (h.childNodes.length > 2) a.textContent = [].map.call(h.childNodes, function (n) { return n.classList && n.classList.contains("hx") ? "" : n.textContent; }).join("").trim();
         if (tag) { var sm = el("small", {}); sm.textContent = tag.textContent.trim(); a.appendChild(sm); } box.appendChild(a); });
       var after = h2; while (after.nextElementSibling && /lead|marks-legend/.test(after.nextElementSibling.className)) after = after.nextElementSibling;
+      if (hs.length > 8) { // довгий перелік: на телефоні згорнутий в один рядок
+        var d = el("details", { "class": "tocbox" }); d.appendChild(el("summary", {}, "Зміст розділу: " + hs.length + " історій")); d.appendChild(box); if (window.innerWidth >= 700) d.setAttribute("open", ""); box = d; }
       after.parentNode.insertBefore(box, after.nextSibling);
     });
     // Перехід за якорем: сторінка ще довантажує картинки й добудовує зміст, тому заголовок «з'їжджає».
@@ -315,6 +317,28 @@
       box.setAttribute("hidden", "until-found"); box.addEventListener("beforematch", open); b.addEventListener("click", open);
       window.addEventListener("hashchange", function () { var x = place(location.hash); if (x && box.contains(x) && box.hasAttribute("hidden")) { open(); x.scrollIntoView(); } });
       window.addEventListener("beforeprint", function () { if (box.hasAttribute("hidden")) open(); });
+    });
+  }
+
+  // ── довгі розповіді: видно початок, решта за кнопкою. Нічого не вилучено: посилання, пошук і друк самі розгортають ──
+  function setupLong() {
+    var len = function (n) { return n.textContent.replace(/\s+/g, " ").length; };
+    [].forEach.call(doc.querySelectorAll("section"), function (sec) {
+      var st = [].filter.call(sec.querySelectorAll(".story"), function (s) { return s.closest("section") === sec; }); if (st.length < 6) return;
+      st.forEach(function (s) {
+        var kids = [].slice.call(s.children), h = -1; kids.forEach(function (k, i) { if (h < 0 && k.tagName === "H3") h = i; }); if (h < 0) return;
+        var body = kids.slice(h + 1), sum = 0, cut = -1;
+        for (var i = 0; i < body.length; i++) { sum += len(body[i]); if (sum >= 300) { cut = i + 1; break; } }
+        if (cut < 0) return; var rest = body.slice(cut), more = 0; rest.forEach(function (n) { more += len(n); }); if (more < 450) return;
+        var box = el("div", { "class": "more" }); s.insertBefore(box, rest[0]); rest.forEach(function (n) { box.appendChild(n); });
+        var b = el("button", { type: "button", "class": "morebtn", "aria-expanded": "false" }); s.insertBefore(b, box.nextSibling);
+        function set(on) { if (on) box.removeAttribute("hidden"); else box.setAttribute("hidden", "until-found"); b.textContent = on ? "Згорнути ↑" : "Читати далі ↓"; b.setAttribute("aria-expanded", on ? "true" : "false"); }
+        function byHash() { var t = place(location.hash); if (t && box.contains(t)) set(true); }
+        set(false); byHash();
+        b.addEventListener("click", function () { var on = box.hasAttribute("hidden"); set(on); if (!on && s.getBoundingClientRect().top < 0) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: "instant" }); });
+        box.addEventListener("beforematch", function () { set(true); }); window.addEventListener("hashchange", byHash);
+        var was = false; window.addEventListener("beforeprint", function () { was = box.hasAttribute("hidden"); set(true); }); window.addEventListener("afterprint", function () { if (was) set(false); });
+      });
     });
   }
 
