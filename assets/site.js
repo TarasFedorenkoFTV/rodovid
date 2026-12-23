@@ -79,6 +79,7 @@
     var txt = all.map(function (n) { return n.closest("nav,dialog,header") ? "" : norm(n.textContent).replace(/✦/g, "").replace(/\s+/g, " ").trim(); });
     for (var i = 0; i < all.length; i++) if (txt[i].indexOf(w) === 0) return all[i];
     for (i = 0; i < all.length; i++) if (txt[i].indexOf(w) >= 0) return all[i];
+    if (sec) return place("#::" + encodeURIComponent(x.slice(k + 2))) || sec; // місце переїхало в інший розділ
     return sec;
   }
 
@@ -86,7 +87,7 @@
   // Розділ, якого немає в переліку, потрапляє у вкладку з позначкою "*".
   var TABS = {
     "chekany/": [["Родовід", ["tree", "rid"]], ["Історії", ["stories"], "*"], ["Кадуки", ["kaduky"]], ["XX століття", ["xx"]], ["Село й епоха", ["serfdom", "facts"]], ["Документи", ["docs", "help"]]],
-    "fedorenky/": [["Родовід", ["tree"]], ["Історії", ["stories", "bohun"], "*"], ["Бойки й Куценки", ["boiky"]], ["Село", ["village", "pobut"]], ["Документи", ["docs", "help"]]],
+    "fedorenky/": [["Родовід", ["tree"]], ["Історії", ["stories", "bohun"], "*"], ["Бойки й Куценки", ["boiky"]], ["Село", ["village", "pobut"]], ["Репресії", ["represii"]], ["Документи", ["docs", "help"]]],
     "nesteruky/": [["Родовід", ["tree", "rid"]], ["Історії", ["paraska", "fedir", "vasyl"], "*"], ["Село", ["vorona", "viina"]], ["Пошуки й джерела", ["search", "sources"]]]
   };
   function setupTabs() {
