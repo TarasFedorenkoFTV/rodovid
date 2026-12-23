@@ -282,6 +282,7 @@
   function setupMarks() {
     var notes = doc.querySelectorAll(".maybe"); if (!notes.length) return;
     [].forEach.call(notes, function (n) {
+      if (n.classList.contains("plain")) return; // без значка: чужий спогад, підозра
       var t = n.textContent.toLowerCase(), k = [];
       ["doc", "likely", "lore"].forEach(function (c) { if (n.classList.contains(c)) k.push(c); });
       if (!k.length) {
