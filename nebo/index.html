@@ -410,7 +410,7 @@ function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoF
     ${facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`}
     ${p.s ? `<div class="srcline">Джерело: ${p.s}</div>` : ""}
     <div class="rel">${relText(id)}</div>
-    ${SECT[p.f] ? `<a class="more" href="../${SECT[p.f][0]}#:~:text=${encodeURIComponent(p.n).replace(/-/g, "%2D")}">Читати в розділі «${SECT[p.f][1]}» →</a>` : ""}`;
+    ${SECT[p.f] ? `<a class="more" href="../${SECT[p.f][0]}#::${encodeURIComponent(p.n)}">Читати в розділі «${SECT[p.f][1]}» →</a>` : ""}`;
   panel.classList.add("open"); document.body.classList.add("pan"); panel.scrollTop = 0;
   pc.querySelectorAll(".p").forEach(el => el.onclick = () => select(el.dataset.id, true)); }
 function closePanel() { panel.classList.remove("open"); document.body.classList.remove("pan"); }

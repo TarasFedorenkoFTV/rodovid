@@ -54,10 +54,29 @@
     window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
     doc.dispatchEvent(new Event("rodovid-ready"));
     doc.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === "KeyP") { e.preventDefault(); printAll(); return; }
       if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(doc.activeElement.tagName) && !doc.querySelector("dialog[open]")) { e.preventDefault(); openFind(); }
     });
   });
 
+
+  // ── друк: спершу довантажити всі картинки (не довше 8 секунд), тоді друкувати ──
+  function printAll() {
+    var wait = [].map.call(doc.images, function (i) { i.loading = "eager"; return i.complete ? null : new Promise(function (ok) { i.addEventListener("load", ok); i.addEventListener("error", ok); }); });
+    Promise.race([Promise.all(wait), new Promise(function (ok) { setTimeout(ok, 8000); })]).then(function () { window.print(); });
+  }
+
+  // ── місце на сторінці за адресою:  #розділ  або  #розділ::перші слова абзацу ──
+  function place(h) {
+    var x; try { x = decodeURIComponent((h || "").replace(/^#/, "")); } catch (e) { return null; }
+    x = x.split(":~:")[0]; var k = x.indexOf("::"), id = k < 0 ? x : x.slice(0, k), sec = id ? doc.getElementById(id) : null;
+    if (k < 0 || !x.slice(k + 2)) return sec;
+    var w = norm(x.slice(k + 2)).replace(/\s+/g, " ").trim(), all = [].slice.call((sec || doc).querySelectorAll("h2,h3,h4,.p,.fact,.tl > div,.doc .t,p,li,figcaption"));
+    var txt = all.map(function (n) { return n.closest("nav,dialog,header") ? "" : norm(n.textContent).replace(/✦/g, "").replace(/\s+/g, " ").trim(); });
+    for (var i = 0; i < all.length; i++) if (txt[i].indexOf(w) === 0) return all[i];
+    for (i = 0; i < all.length; i++) if (txt[i].indexOf(w) >= 0) return all[i];
+    return sec;
+  }
 
   // ── вкладки всередині гілки: довга сторінка ділиться на частини, а всі якорі працюють, як раніше ──
   // Розділ, якого немає в переліку, потрапляє у вкладку з позначкою "*".
@@ -99,11 +118,11 @@
       window.scrollTo({ top: Math.max(0, holder.getBoundingClientRect().top + window.scrollY - 60), behavior: "instant" });
     }
     function tabOf(node) { for (var k = 0; k < secs.length; k++) if (secs[k] === node || secs[k].contains(node)) return of[k]; return -1; }
-    function byHash(h) { var id = decodeURIComponent((h || "").replace(/^#/, "").split(":~:")[0]); var t = id && doc.getElementById(id); return t ? { t: t, i: tabOf(t) } : null; }
-    var start = byHash(location.hash); show(start && start.i >= 0 ? start.i : 0);
+    function byHash(h) { var t = place(h); return t ? { t: t, i: tabOf(t) } : null; }
+    var start = byHash(location.hash); if (!("onbeforematch" in doc.body)) holder.appendChild(el("p", { "class": "tabhint" }, "Щоб шукати слово в усіх вкладках, натисніть лупу вгорі.")); show(start && start.i >= 0 ? start.i : 0);
     // посилання всередині сторінки: спершу відкрити потрібну вкладку, далі оглядач сам перейде до місця
     doc.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a || a.origin !== location.origin || a.pathname.replace(/index\.html$/, "") !== path) return; var r = byHash(a.hash); if (r && r.i >= 0) show(r.i); }, true);
-    window.addEventListener("hashchange", function () { var r = byHash(location.hash); if (!r || r.i < 0) return; var was = cur; show(r.i); if (was !== r.i) r.t.scrollIntoView({ behavior: "instant", block: "start" }); });
+    window.addEventListener("hashchange", function () { var r = byHash(location.hash); if (!r || r.i < 0) return; var was = cur; show(r.i); if (was !== r.i && location.hash.indexOf("::") < 0) r.t.scrollIntoView({ behavior: "instant", block: "start" }); });
     // пошук оглядача (Ctrl+F) знайшов текст у схованій вкладці
     secs.forEach(function (s, k) { s.addEventListener("beforematch", function () { cur = -1; show(of[k]); }); });
     // друк: уся гілка книжкою
@@ -121,7 +140,7 @@
     var bS = btn("search", "Пошук людини чи слова"); bS.addEventListener("click", openFind);
     var bT = btn(root.getAttribute("data-theme") === "dark" ? "sun" : "moon", "Світла або темна тема");
     bT.addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; store.set("rodovid-theme", t); applyTheme(); bT.innerHTML = ICON[t === "dark" ? "sun" : "moon"]; });
-    var bP = btn("print", "Надрукувати сторінку"); bP.addEventListener("click", function () { window.print(); });
+    var bP = btn("print", "Надрукувати сторінку"); bP.addEventListener("click", printAll);
     tools.appendChild(bS); tools.appendChild(bT); if (window.innerWidth > 700) tools.appendChild(bP);
     bar.appendChild(tools);
 
@@ -244,10 +263,13 @@
     });
     // Перехід за якорем: сторінка ще довантажує картинки й добудовує зміст, тому заголовок «з'їжджає».
     // Поки людина сама не почала гортати, кілька разів підрівнюємо.
-    var want = decodeURIComponent(location.hash.slice(1).split(":~:")[0]), touched = false;
-    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true, once: true }); });
-    function align() { var t = want && doc.getElementById(want); if (!t || touched) return; var top = t.getBoundingClientRect().top; if (Math.abs(top - 64) > 24) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" }); }
-    if (want) { [80, 600, 1500, 3000].forEach(function (ms) { setTimeout(align, ms); }); window.addEventListener("load", function () { setTimeout(align, 50); }); }
+    var goal = location.hash.length > 1, touched = false;
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true }); });
+    function align() { if (touched || !goal) return; var t = place(location.hash); if (!t) return; var top = t.getBoundingClientRect().top; if (Math.abs(top - 64) > 24) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" }); }
+    function plan() { [0, 80, 600, 1500, 3000].forEach(function (ms) { setTimeout(align, ms); });
+      if (location.hash.indexOf("::") >= 0) setTimeout(function () { var t = place(location.hash); if (t) { t.classList.add("found"); setTimeout(function () { t.classList.remove("found"); }, 4000); } }, 100); }
+    if (goal) { plan(); window.addEventListener("load", function () { setTimeout(align, 50); }); }
+    window.addEventListener("hashchange", function () { if (location.hash.indexOf("::") < 0) return; goal = true; touched = false; plan(); });
   }
 
   // ── позначки певності: звідки ми це знаємо. Слів у примітці не міняємо, лише ставимо значок перед нею.
@@ -283,10 +305,10 @@
       var b = el("button", { type: "button", "class": "foldbtn" }); b.textContent = "Показати всі родини (ще " + rest.length + ")";
       box.parentNode.insertBefore(b, box);
       function open() { box.removeAttribute("hidden"); b.remove(); }
-      var h = decodeURIComponent(location.hash.slice(1)), t = h && doc.getElementById(h);
+      var t = place(location.hash);
       if (t && box.contains(t)) return open();
       box.setAttribute("hidden", "until-found"); box.addEventListener("beforematch", open); b.addEventListener("click", open);
-      window.addEventListener("hashchange", function () { var x = doc.getElementById(decodeURIComponent(location.hash.slice(1))); if (x && box.contains(x) && box.hasAttribute("hidden")) { open(); x.scrollIntoView(); } });
+      window.addEventListener("hashchange", function () { var x = place(location.hash); if (x && box.contains(x) && box.hasAttribute("hidden")) { open(); x.scrollIntoView(); } });
       window.addEventListener("beforeprint", function () { if (box.hasAttribute("hidden")) open(); });
     });
   }
@@ -427,7 +449,7 @@
         if (hits.length) { h += "<h5>На сторінках" + (total > 40 ? " · показано 40 з " + total : "") + "</h5>"; hits.forEach(function (b) {
           var i = b.n.indexOf(words[0]), from = Math.max(0, i - 50), sn = (from ? "…" : "") + b.t.slice(from, from + 150) + (b.t.length > from + 150 ? "…" : "");
           // фрагмент тексту в адресі: браузер сам прокрутить і підсвітить потрібне місце
-          var m = b.t.slice(i).match(/^\S+(\s+\S+){0,3}/), frag = m && b.n.length === b.t.length ? ":~:text=" + encodeURIComponent(b.t.slice(i, i + m[0].length)).replace(/-/g, "%2D") : "";
+          var m = b.t.slice(i).match(/^\S+(\s+\S+){0,3}/), frag = m && b.n.length === b.t.length ? "::" + encodeURIComponent(b.t.slice(i, i + m[0].length)) : "";
           h += '<a href="' + b.url + "#" + b.id + frag + '">' + mark(sn, words) + "<small>" + esc(b.page + (b.sec ? " · " + b.sec : "")) + "</small></a>"; }); }
         res.innerHTML = h || '<div class="hintline">Нічого не знайшлося. Спробуйте коротше — лише прізвище або ім\'я.</div>'; on = -1; res.scrollTop = 0;
       }

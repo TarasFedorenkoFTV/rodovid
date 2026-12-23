@@ -388,3 +388,7 @@ dialog.find[open]{display:flex}
 section[hidden]{display:none}
 @supports (content-visibility:hidden){section[hidden="until-found"]{display:block;content-visibility:hidden;padding:0!important;margin:0!important;border:0!important;height:0;overflow:hidden}}
 @media print{.tabs-wrap,.tabnext{display:none!important}}
+.found{background:rgba(240,200,90,.32);box-shadow:0 0 0 6px rgba(240,200,90,.32);border-radius:4px}
+.tabhint{font:14px var(--sans);color:var(--muted);margin:10px 0 0}
+@media print{.tabhint{display:none}section[hidden="until-found"]{display:block!important;content-visibility:visible!important;height:auto!important;overflow:visible!important;padding:16pt 0 0!important}}
+@media print{.story{break-inside:auto}.story p{orphans:3;widows:3}.story figure,figcaption{break-inside:avoid}.story figure img{max-height:190mm}h2+.lead,.story .tag{break-after:avoid}}
