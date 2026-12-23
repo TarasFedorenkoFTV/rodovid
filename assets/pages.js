@@ -12,7 +12,13 @@
     "fedorenky/": { t: "Федоренки й Бойки", c: "#1d4a5c", f: ["fed", "fyl", "boy"] }
   };
   var YEAR = /(1[5-9]\d\d|20[0-2]\d)/;
-  function yearOf(s) { var m = (s || "").match(YEAR); if (m) return +m[1]; m = (s || "").match(/\b(XXI|XX|XIX|XVIII|XVII|XVI|XV)\s+століття/); return m ? { XV: 1401, XVI: 1501, XVII: 1601, XVIII: 1701, XIX: 1801, XX: 1901, XXI: 2001 }[m[1]] : null; }
+  function yearOf(s) { var m = (s || "").match(YEAR); if (m) return +m[1]; m = (s || "").match(/\b(XXI|XX|XIX|XVIII|XVII|XVI|XV)\s+століття/); if (!m) return null;
+    var c = { XV: 1401, XVI: 1501, XVII: 1601, XVIII: 1701, XIX: 1801, XX: 1901, XXI: 2001 }[m[1]]; return c + (/кін/i.test(s) ? 89 : /серед/i.test(s) ? 49 : /друг/i.test(s) ? 50 : 0); }
+  // місяць і день перед роком: «28 квітня 1938» → 428; лише рік → 0, тобто на початку року
+  var MONTHS = ["січ", "лют", "берез", "квіт", "трав", "черв", "лип", "серп", "верес", "жовт", "листопад", "груд"];
+  function dayOf(s) { s = (s || "").toLowerCase(); var y = s.match(YEAR); if (y) s = s.slice(0, y.index); var at = -1, k = 0; MONTHS.forEach(function (m, i) { var p = s.indexOf(m); if (p >= 0 && (at < 0 || p < at)) { at = p; k = i + 1; } });
+    if (!k) { var S = { "зим": 1, "весн": 3, "літ": 6, "влітку": 6, "осін": 9, "восен": 9 }; Object.keys(S).forEach(function (w) { if (!k && s.indexOf(w) >= 0) k = S[w]; }); return k * 100; }
+    var d = s.slice(0, at).match(/(\d{1,2})\D*$/); return k * 100 + (d ? +d[1] : 0); }
   function text(n) { return n ? n.textContent.replace(/\s+/g, " ").trim() : ""; }
   function frag(t) { var m = t.match(/^\S+(\s+\S+){0,4}/); return m ? "::" + encodeURIComponent(m[0]) : ""; }
   function secId(n) { var s = n.closest("[id]"); return s && s.id !== "zmist" && s.tagName !== "BODY" ? s.id : ""; }
@@ -103,9 +109,6 @@
 
   // ── хронологія: дати зі сторінок гілок поруч із загальною історією ──
   var HISTORY = [
-    [1768, "Коліївщина на Правобережній Україні"],
-    [1793, "Правобережна Україна відходить до Російської імперії"],
-    [1861, "Скасування кріпосного права"],
     [1897, "Перший загальний перепис населення Російської імперії"],
     [1914, "Початок Першої світової війни"],
     [1917, "Українська революція"],
@@ -138,7 +141,7 @@
       function draw() {
         var L = ev.filter(function (e) { return (!fb || e.br === fb) && (!kind || e.kind === kind); });
         var n = L.length; if (hist) L = L.concat(HISTORY.map(function (h) { return { y: h[0], when: String(h[0]), t: h[1], hist: 1 }; }));
-        L.sort(function (a, b) { return a.y - b.y || (b.hist || 0) - (a.hist || 0); });
+        L.sort(function (a, b) { return a.y - b.y || (b.hist || 0) - (a.hist || 0) || dayOf(a.when) - dayOf(b.when); });
         var h = "", era = "";
         L.forEach(function (e) { var c = Math.floor(e.y / 100) + 1, ce = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"][c + 0] + " століття";
           if (ce !== era) { h += '<h2 class="era">' + ce + "</h2>"; era = ce; }
@@ -229,7 +232,8 @@
         // аркуш для друку: альбомний чи книжковий — як краще лягає таблиця
         var pg = doc.getElementById("ped-page") || doc.head.appendChild(el("style", { id: "ped-page", media: "print" }));
         pg.textContent = "@page{size:A3 " + (H > W * 1.05 ? "portrait" : "landscape") + ";margin:9mm}.ped svg{width:100%;height:auto;max-height:" + (H > W * 1.05 ? 390 : 268) + "mm;margin:0 auto}body[data-page=pedigree] section{padding:0}body[data-page=pedigree] main{padding:0}";
-        note.textContent = (nodes.length - nGhost) + " людей, поколінь: " + (deep + 1) + (nGhost ? ", порожніх клітинок «невідомо»: " + nGhost : "") + ". Числа — нумерація предків: батько має число вдвічі більше, ніж дитина, мати — на одиницю більше за батька. Натисніть на людину, щоб відкрити її на Зоряному дереві.";
+        var uniq = {}; nodes.forEach(function (n) { if (!n.ghost) uniq[n.id] = 1; }); var nU = Object.keys(uniq).length;
+        note.textContent = nU + " " + many(nU, "людина", "людини", "людей") + ", поколінь: " + (deep + 1) + (nGhost ? ", порожніх клітинок «невідомо»: " + nGhost : "") + ". Числа — нумерація предків: батько має число вдвічі більше, ніж дитина, мати — на одиницю більше за батька. Натисніть на людину, щоб відкрити її на Зоряному дереві.";
       }
       draw();
       bPr.addEventListener("click", function () { window.print(); });

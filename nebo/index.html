@@ -172,9 +172,9 @@
 <aside id="list" class="ui" aria-label="Список усіх людей"><button id="listClose" aria-label="Закрити список">×</button><div id="lc"></div></aside>
 <aside id="panel" class="ui"><button id="close" aria-label="Закрити">×</button><div id="pc"></div></aside>
 
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script src="kin.js?v=1"></script>
-<script src="../assets/zhyttia.js?v=1"></script>
+<script src="../assets/zhyttia.js?v=2"></script>
 <script src="../assets/portrety.js" defer></script>
 <script>
 (() => {
@@ -614,6 +614,7 @@ setTimeout(() => { document.getElementById("loading").remove(); }, 2400);
 setTimeout(() => { const h = document.getElementById("hint"); h.style.opacity = 1; setTimeout(() => h.style.opacity = 0, 7000); }, 4300);
 const start = decodeURIComponent(location.hash.slice(1));
 if (P[start]) setTimeout(() => select(start, true), 4400);
+addEventListener("hashchange", () => { const id = decodeURIComponent(location.hash.slice(1)); if (P[id]) select(id, true); });
 })();
 </script>
 </body>
