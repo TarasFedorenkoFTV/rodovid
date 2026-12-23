@@ -175,6 +175,17 @@
       a.addEventListener("click", function () { var url = location.href.split("#")[0] + "#" + encodeURIComponent(id); if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { a.classList.add("ok"); setTimeout(function () { a.classList.remove("ok"); }, 1500); }, function () {}); });
       h.appendChild(a);
     });
+    // у розділі з багатьма історіями — короткий перелік на початку, щоб не гортати все
+    [].forEach.call(doc.querySelectorAll("section"), function (sec) {
+      var hs = [].filter.call(sec.querySelectorAll(".story h3[id]"), function (h) { return h.closest("section") === sec; }); if (hs.length < 4) return;
+      var h2 = sec.querySelector("h2"); if (!h2) return;
+      var box = el("nav", { "class": "minitoc", "aria-label": "Історії цього розділу" });
+      hs.forEach(function (h) { var a = el("a", { href: "#" + h.id }), tag = h.parentNode.querySelector(".tag"); a.textContent = h.firstChild ? h.firstChild.textContent.trim() || h.textContent.trim() : h.textContent.trim();
+        if (h.childNodes.length > 2) a.textContent = [].map.call(h.childNodes, function (n) { return n.classList && n.classList.contains("hx") ? "" : n.textContent; }).join("").trim();
+        if (tag) { var sm = el("small", {}); sm.textContent = tag.textContent.trim(); a.appendChild(sm); } box.appendChild(a); });
+      var after = h2; while (after.nextElementSibling && /lead|marks-legend/.test(after.nextElementSibling.className)) after = after.nextElementSibling;
+      after.parentNode.insertBefore(box, after.nextSibling);
+    });
     var want = decodeURIComponent(location.hash.slice(1)); // якір, створений щойно: браузер його ще не знав
     if (want && doc.getElementById(want) && !used[want + "!"]) setTimeout(function () { var t = doc.getElementById(want); if (t) t.scrollIntoView(); }, 60);
   }
