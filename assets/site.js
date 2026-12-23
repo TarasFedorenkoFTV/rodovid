@@ -80,6 +80,7 @@
     doc.body.appendChild(toc);
     var cur = null;
     function mark() {
+      var hero = doc.querySelector("header.hero"); toc.classList.toggle("on", !hero || hero.getBoundingClientRect().bottom < 70); // поки видно шапку, зміст збоку ховаємо
       var y = window.scrollY + 90, best = null;
       secs.forEach(function (s, i) { if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
       if (best === cur) return; cur = best;
@@ -186,8 +187,12 @@
       var after = h2; while (after.nextElementSibling && /lead|marks-legend/.test(after.nextElementSibling.className)) after = after.nextElementSibling;
       after.parentNode.insertBefore(box, after.nextSibling);
     });
-    var want = decodeURIComponent(location.hash.slice(1)); // якір, створений щойно: браузер його ще не знав
-    if (want && doc.getElementById(want) && !used[want + "!"]) setTimeout(function () { var t = doc.getElementById(want); if (t) t.scrollIntoView(); }, 60);
+    // Перехід за якорем: сторінка ще довантажує картинки й добудовує зміст, тому заголовок «з'їжджає».
+    // Поки людина сама не почала гортати, кілька разів підрівнюємо.
+    var want = decodeURIComponent(location.hash.slice(1).split(":~:")[0]), touched = false;
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true, once: true }); });
+    function align() { var t = want && doc.getElementById(want); if (!t || touched) return; var top = t.getBoundingClientRect().top; if (Math.abs(top - 64) > 24) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" }); }
+    if (want) { [80, 600, 1500, 3000].forEach(function (ms) { setTimeout(align, ms); }); window.addEventListener("load", function () { setTimeout(align, 50); }); }
   }
 
   // ── позначки певності: звідки ми це знаємо. Слів у примітці не міняємо, лише ставимо значок перед нею.
