@@ -186,7 +186,8 @@
   function setupTop() {
     var b = btn("up", "Нагору", "totop"); doc.body.appendChild(b);
     b.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
-    window.addEventListener("scroll", function () { b.classList.toggle("on", window.scrollY > 900); }, { passive: true });
+    var last = 0; // на телефоні кнопка з'являється лише тоді, коли гортають угору, щоб не закривати текст
+    window.addEventListener("scroll", function () { var y = window.scrollY; if (Math.abs(y - last) < 6 && y > 900) return; b.classList.toggle("on", y > 900 && (window.innerWidth >= 700 || y < last)); last = y; }, { passive: true });
   }
 
   // ── зірочка на картках дерева: людина на Зоряному дереві ──
@@ -272,7 +273,7 @@
     // Поки людина сама не почала гортати, кілька разів підрівнюємо.
     var goal = location.hash.length > 1, touched = false;
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true }); });
-    function align() { if (touched || !goal) return; var t = place(location.hash); if (!t) return; var top = t.getBoundingClientRect().top; if (Math.abs(top - 64) > 24) window.scrollTo({ top: window.scrollY + top - 64, behavior: "instant" }); }
+    function align() { if (touched || !goal) return; var t = place(location.hash); if (!t) return; var top = t.getBoundingClientRect().top; var m = t.closest(".story") && t.tagName === "H3" ? 112 : 64; if (Math.abs(top - m) > 24) window.scrollTo({ top: window.scrollY + top - m, behavior: "instant" }); }
     function plan() { [0, 80, 600, 1500, 3000].forEach(function (ms) { setTimeout(align, ms); });
       if (location.hash.indexOf("::") >= 0) setTimeout(function () { var t = place(location.hash); if (t) { t.classList.add("found"); setTimeout(function () { t.classList.remove("found"); }, 4000); } }, 100); }
     if (goal) { plan(); window.addEventListener("load", function () { setTimeout(align, 50); }); }

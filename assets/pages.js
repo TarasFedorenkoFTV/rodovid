@@ -152,12 +152,14 @@
       var ghosts = true, GH = 15; // порожні клітинки «невідомо» — для батьків, яких ще не знайдено (до 7-го покоління)
       function bh(g, ghost) { return ghost ? GH : g >= 5 ? 30 : 40; } function fs(g) { return g >= 5 ? [11.5, 9.5, 12, 24] : [13, 11, 17, 32]; }
       var bar = el("div", { "class": "chips" });
-      var depth = chips([{ k: "", t: "Усі покоління" }, { k: "5", t: "5 поколінь" }, { k: "7", t: "7 поколінь" }], function (v) { maxGen = v ? +v : 99; draw(); });
+      var depth = chips([{ k: "", t: "Усі покоління" }, { k: "4", t: "4 покоління" }, { k: "5", t: "5 поколінь" }, { k: "7", t: "7 поколінь" }], function (v) { maxGen = v ? +v : 99; draw(); });
       var bPng = el("button", { type: "button", "class": "chip" }, "⬇ Зберегти картинкою"), bPr = el("button", { type: "button", "class": "chip" }, "🖨 Надрукувати (А3)");
       var bGh = el("button", { type: "button", "class": "chip", "aria-pressed": "true" }, "Порожні клітинки"); bGh.addEventListener("click", function () { ghosts = !ghosts; bGh.setAttribute("aria-pressed", ghosts); draw(); });
       depth.appendChild(bGh); depth.appendChild(bPng); depth.appendChild(bPr);
       var note = el("p", { "class": "count" }), box = el("div", { "class": "ped", tabindex: "0", "aria-label": "Родовідна таблиця, гортається вбік" });
       app.appendChild(depth); app.appendChild(note); app.appendChild(box);
+      // на телефоні починаємо з чотирьох поколінь: вони видні одразу, а решта за кнопкою
+      if (window.innerWidth < 700) { maxGen = 4; [].forEach.call(depth.children, function (b, i) { if (i < 4) b.setAttribute("aria-pressed", i === 1 ? "true" : "false"); }); }
       var svg, size;
       function S(tag, at, txt) { var e = doc.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
       function draw() {
@@ -244,7 +246,7 @@
   // ── «Пам'ять»: імена загиблих і репресованих, позначені на сторінках гілок ──
   // <span class="mem" data-mem="w1|w2|hol|rep|occ|upa" data-kin="rid|imov|q|selo|ne" data-name="Ім'я" data-note="коротко">…</span>
   // <span class="memsum" data-mem="…" data-name="Село" data-note="число">…</span>  — підсумок по селу
-  var MEM = [["w1", "Перша світова війна", "1914–1918"], ["hol", "Голодомор", "1932–1933"], ["rep", "Репресії", "Розстріляні, померлі після арешту й засуджені до таборів"], ["w2", "Друга світова війна", "Загиблі й зниклі безвісти"], ["occ", "Окупація", "1941–1944"], ["upa", "Ворона після війни", "Підпілля, облави й убивства, 1945–1948"]];
+  var MEM = [["w1", "Перша світова війна", "1914–1918"], ["hol", "Голодомор", "1932–1933"], ["rep", "Репресії", "Розстріляні, померлі після арешту й засуджені до таборів"], ["w2", "Друга світова війна", "Загиблі й зниклі безвісти"], ["w2u", "Воювали, подальша доля невідома", "Друга світова війна. Ці люди не обов'язково загинули"], ["occ", "Окупація", "1941–1944"], ["upa", "Ворона після війни", "Підпілля, облави й убивства, 1945–1948"]];
   var KIN = { rid: "наша рідня", imov: "імовірно, рідня", q: "спорідненість не доведена", selo: "односельці, про спорідненість нічого не відомо", ne: "не рідня" };
   function memory() {
     var app = doc.getElementById("app");
