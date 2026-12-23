@@ -193,6 +193,7 @@
           var t = S("text", { x: lx + 18, y: H - 20, "font-size": 12, fill: "#56635d" }, F[f].name); svg.appendChild(t); lx += 30 + F[f].name.length * 7; });
         box.appendChild(svg);
         nodes.forEach(function (n) { [[n.t[0], BW - 20], [n.t[1], BW - 50]].forEach(function (x) { try { if (x[0].getComputedTextLength() > x[1]) { x[0].setAttribute("textLength", x[1]); x[0].setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {} }); });
+        box.scrollTop = Math.max(0, nodes[0].Y - box.clientHeight / 2); // щоб першою було видно людину №1, а не порожній кут
         note.textContent = nodes.length + " людей, поколінь: " + (deep + 1) + ". Числа — нумерація предків: батько має число вдвічі більше, ніж дитина, мати — на одиницю більше за батька. Натисніть на людину, щоб відкрити її на Зоряному дереві.";
       }
       draw();
