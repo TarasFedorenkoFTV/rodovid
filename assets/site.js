@@ -31,6 +31,7 @@
   applyTheme(); root.classList.add("js");
 
   var ICON = {
+    menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>',
     moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>',
@@ -91,6 +92,7 @@
     "fedorenky/": [["Родовід", ["tree"]], ["Історії", ["stories", "bohun"], "*"], ["Бойки й Куценки", ["boiky"]], ["Село", ["village", "pobut"]], ["Репресії", ["represii"]], ["Документи", ["docs", "help"]]],
     "nesteruky/": [["Родовід", ["tree", "rid"]], ["Історії", ["paraska", "fedir", "vasyl"], "*"], ["Село", ["vorona", "viina"]], ["Пошуки й джерела", ["search", "sources"]]]
   };
+  function off() { return root.classList.contains("hastabs") ? (window.innerWidth < 700 ? 56 : 62) : 0; } // місце під прилиплими вкладками
   function setupTabs() {
     var path = location.pathname.replace(/index\.html$/, ""), key = null; PAGES.forEach(function (p) { if (p.u && path.slice(-p.u.length - 1) === "/" + p.u) key = p.u; });
     var conf = key && TABS[key]; if (!conf) return;
@@ -105,7 +107,7 @@
     var bar = el("div", { "class": "tabs", role: "tablist", "aria-label": "Частини сторінки" });
     var btns = conf.map(function (t, i) { var b = el("button", { type: "button", role: "tab", "class": "tab" }); b.textContent = t[0]; b.addEventListener("click", function () { go(i); }); bar.appendChild(b); return b; });
     var first = secs[0], inMain = first.parentNode.tagName === "MAIN";
-    var holder = el("div", { "class": "tabs-wrap" + (inMain ? "" : " wrap") }); holder.appendChild(bar); first.parentNode.insertBefore(holder, first);
+    var holder = el("div", { "class": "tabs-wrap" + (inMain ? "" : " wrap") }); holder.appendChild(bar); first.parentNode.insertBefore(holder, first); root.classList.add("hastabs");
     var nextBox = el("div", { "class": "tabnext" + (inMain ? "" : " wrap") }); var last = secs[secs.length - 1]; last.parentNode.insertBefore(nextBox, last.nextSibling);
     var cur = -1;
     function show(i) {
@@ -121,7 +123,7 @@
     function go(i) { // натиснули вкладку: показати й піднятися до її початку
       show(i); var id = ""; secs.some(function (s, k) { if (of[k] === i && s.id && s.id !== "zmist") { id = s.id; return true; } });
       try { history.replaceState(null, "", i === 0 || !id ? location.pathname + location.search : "#" + id); } catch (e) {}
-      window.scrollTo({ top: Math.max(0, holder.getBoundingClientRect().top + window.scrollY - 60), behavior: "instant" });
+      var f = secs.filter(function (s, k) { return of[k] === i; })[0], hero = doc.querySelector("header.hero"); window.scrollTo({ top: i === 0 && hero ? 0 : Math.max(0, f.getBoundingClientRect().top + window.scrollY - 56 - off()), behavior: "instant" });
     }
     function tabOf(node) { for (var k = 0; k < secs.length; k++) if (secs[k] === node || secs[k].contains(node)) return of[k]; return -1; }
     function byHash(h) { var t = place(h); return t ? { t: t, i: tabOf(t) } : null; }
@@ -138,19 +140,45 @@
   }
 
   // ── меню: кнопки, підсвічування поточного розділу ──
+  // У рядку вгорі лише найголовніше, решта сайту — у меню ☰. У HTML лишається повний перелік: він працює й без скриптів.
+  var KEEP = [["", "Родовід"], ["nebo/", "✦ Зоряне дерево"], ["knyha/", "Книга"], ["chekany/", "Чекани"], ["nesteruky/", "Нестеруки"], ["fedorenky/", "Федоренки"]];
+  var pageLinks = [];
+  function shortBar(bar) {
+    var all = [].slice.call(bar.querySelectorAll("a")), by = {}; all.forEach(function (a) { by[a.href.split("#")[0].replace(/index\.html$/, "")] = by[a.href.split("#")[0].replace(/index\.html$/, "")] || a; });
+    pageLinks = all.filter(function (a) { return /^#./.test(a.getAttribute("href") || ""); }); // розділи цієї сторінки: у меню й у вкладках
+    all.forEach(function (a) { a.remove(); });
+    KEEP.forEach(function (k, i) { var u = BASE + k[0], cur = here.split("?")[0] === u, a = el("a", { href: u }, i === 1 ? '✦ <span class="long">Зоряне дерево</span><span class="brief">Дерево</span>' : k[1]); if (!i) a.className = "home"; if (i > 2) a.className = "wide"; if (cur) a.setAttribute("aria-current", "page"); bar.appendChild(a); });
+    var page = EXTRA.filter(function (p) { return here.split("?")[0] === BASE + p.u && !KEEP.some(function (k) { return k[0] === p.u; }); })[0]; if (page) bar.appendChild(el("a", { href: BASE + page.u, "class": "wide", "aria-current": "page" }, page.t)); }
+  var menu;
+  function openMenu(from) {
+    if (!menu) {
+      menu = el("dialog", { "class": "menu", "aria-label": "Меню сайту" });
+      var link = function (p) { return '<a href="' + BASE + p.u + '" style="--c:' + p.c + '"' + (here.split("?")[0] === BASE + p.u ? ' aria-current="page"' : "") + "><b>" + p.t + "</b>" + (p.s ? "<small>" + p.s + "</small>" : "") + "</a>"; };
+      var pick = function (l) { return EXTRA.filter(function (p) { return l.indexOf(p.u) >= 0; }).map(link).join(""); }, main = ["knyha/", "pamiat/"], help = ["dopomoha/", "dovidka/"];
+      menu.innerHTML = '<div class="menu-top"><b>Меню</b></div><nav aria-label="Усі розділи сайту">' + (pageLinks.length ? "<h5>На цій сторінці</h5><div class=\"menu-page\">" + pageLinks.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + esc(a.textContent.trim()) + "</a>"; }).join("") + "</div><h5>Увесь сайт</h5>" : "") + link({ u: "", t: "Головна", c: "#1f4d3f" }) + link({ u: "nebo/", t: "✦ Зоряне дерево", s: "уся родина на одному небі", c: "#caa24a" }) + pick(main) +
+        "<h5>Гілки роду</h5>" + PAGES.slice(1).map(link).join("") + "<h5>Знайти й роздивитися</h5>" + EXTRA.filter(function (p) { return main.concat(help).indexOf(p.u) < 0; }).map(link).join("") + "<h5>Допомога</h5>" + pick(help) + '</nav><div class="menu-foot"></div>';
+      var bx = btn("x", "Закрити меню"); menu.firstChild.appendChild(bx); bx.addEventListener("click", function () { menu.close(); });
+      var foot = menu.querySelector(".menu-foot"), dark = function () { return root.getAttribute("data-theme") === "dark"; };
+      var bT = el("button", { type: "button", "class": "menubtn" }), paint = function () { bT.innerHTML = ICON[dark() ? "sun" : "moon"] + (dark() ? "Світла тема" : "Темна тема"); }; paint();
+      bT.addEventListener("click", function () { store.set("rodovid-theme", dark() ? "light" : "dark"); applyTheme(); paint(); });
+      var bP = el("button", { type: "button", "class": "menubtn", "aria-label": "Надрукувати сторінку" }, ICON.print + "Друк"); bP.addEventListener("click", function () { menu.close(); printAll(); });
+      foot.appendChild(bT); foot.appendChild(bP); doc.body.appendChild(menu);
+      menu.addEventListener("click", function (e) { if (e.target === menu || e.target.closest("nav a")) menu.close(); });
+      menu.addEventListener("close", function () { from.setAttribute("aria-expanded", "false"); });
+    }
+    menu.showModal(); from.setAttribute("aria-expanded", "true"); var cur = menu.querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
   function setupNav() {
     var nav = doc.querySelector("nav.top"); if (!nav) return;
     nav.setAttribute("aria-label", "Розділи сторінки");
     var bar = nav.querySelector(".wrap") || nav;
     var tools = el("div", { "class": "navtools" });
     var bS = btn("search", "Пошук людини чи слова"); bS.addEventListener("click", openFind);
-    var bT = btn(root.getAttribute("data-theme") === "dark" ? "sun" : "moon", "Світла або темна тема");
-    bT.addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; store.set("rodovid-theme", t); applyTheme(); bT.innerHTML = ICON[t === "dark" ? "sun" : "moon"]; });
-    var bP = btn("print", "Надрукувати сторінку"); bP.addEventListener("click", printAll);
-    tools.appendChild(bS); tools.appendChild(bT); if (window.innerWidth > 700) tools.appendChild(bP);
-    bar.appendChild(tools);
+    var bM = btn("menu", "Меню: усі розділи сайту"); bM.setAttribute("aria-haspopup", "dialog"); bM.addEventListener("click", function () { openMenu(bM); });
+    tools.appendChild(bS); tools.appendChild(bM);
+    shortBar(bar); bar.appendChild(tools); nav.classList.add("ready");
 
-    var links = [].filter.call(bar.querySelectorAll('a[href^="#"]'), function (a) { return a.getAttribute("href").length > 1 && doc.getElementById(a.getAttribute("href").slice(1)); });
+    var links = pageLinks.filter(function (a) { return a.getAttribute("href").length > 1 && doc.getElementById(a.getAttribute("href").slice(1)); });
     if (!links.length || !("IntersectionObserver" in window)) return;
     var secs = links.map(function (a) { return doc.getElementById(a.getAttribute("href").slice(1)); });
     // зміст збоку — на широких екранах, де біля тексту є вільне поле
@@ -160,12 +188,12 @@
     var cur = null;
     function mark() {
       var hero = doc.querySelector("header.hero"); toc.classList.toggle("on", !hero || hero.getBoundingClientRect().bottom < 70); // поки видно шапку, зміст збоку ховаємо
-      var y = window.scrollY + 90, best = null;
+      var y = window.scrollY + 90 + off(), best = null;
       secs.forEach(function (s, i) { if (s.hasAttribute("hidden")) return; if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
       if (best == null) secs.some(function (s, i) { if (!s.hasAttribute("hidden")) { best = i; return true; } });
       if (best === cur) return; cur = best;
       links.concat(tocLinks).forEach(function (a, i) { if (i % links.length === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-      if (best != null) { var a = links[best]; var left = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollLeft = Math.max(0, left); }
+      
     }
     var tick = false;
     window.addEventListener("scroll", function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; mark(); }); }, { passive: true });
@@ -274,7 +302,7 @@
     // Поки людина сама не почала гортати, кілька разів підрівнюємо.
     var goal = location.hash.length > 1, touched = false;
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true }); });
-    function align() { if (touched || !goal) return; var t = place(location.hash); if (!t) return; var top = t.getBoundingClientRect().top; var m = t.closest(".story") && t.tagName === "H3" ? 112 : 64; if (Math.abs(top - m) > 24) window.scrollTo({ top: window.scrollY + top - m, behavior: "instant" }); }
+    function align() { if (touched || !goal) return; var t = place(location.hash); if (!t) return; var top = t.getBoundingClientRect().top; var m = t.closest(".story") && t.tagName === "H3" ? 112 : 64; m += off(); if (Math.abs(top - m) > 24) window.scrollTo({ top: window.scrollY + top - m, behavior: "instant" }); }
     function plan() { [0, 80, 600, 1500, 3000].forEach(function (ms) { setTimeout(align, ms); });
       if (location.hash.indexOf("::") >= 0) setTimeout(function () { var t = place(location.hash); if (t) { t.classList.add("found"); setTimeout(function () { t.classList.remove("found"); }, 4000); } }, 100); }
     if (goal) { plan(); window.addEventListener("load", function () { setTimeout(align, 50); }); }
@@ -338,7 +366,7 @@
         function set(on) { if (on) box.removeAttribute("hidden"); else box.setAttribute("hidden", "until-found"); b.textContent = on ? "Згорнути ↑" : "Читати далі ↓"; b.setAttribute("aria-expanded", on ? "true" : "false"); }
         function byHash() { var t = place(location.hash); if (t && box.contains(t)) set(true); }
         set(false); byHash();
-        b.addEventListener("click", function () { var on = box.hasAttribute("hidden"); set(on); if (!on && s.getBoundingClientRect().top < 0) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: "instant" }); });
+        b.addEventListener("click", function () { var on = box.hasAttribute("hidden"); set(on); if (!on && s.getBoundingClientRect().top < 0) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64 - off(), behavior: "instant" }); });
         box.addEventListener("beforematch", function () { set(true); }); window.addEventListener("hashchange", byHash);
         var was = false; window.addEventListener("beforeprint", function () { was = box.hasAttribute("hidden"); set(true); }); window.addEventListener("afterprint", function () { if (was) set(false); });
       });

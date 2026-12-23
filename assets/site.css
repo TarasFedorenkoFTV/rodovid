@@ -435,3 +435,25 @@ section[hidden]{display:none}
 @media print{.morebtn,.tocbox{display:none!important}.more[hidden]{display:block!important;content-visibility:visible!important;height:auto!important;overflow:visible!important}}
 .story h3[id]{scroll-margin-top:112px} /* щоб дата над заголовком не ховалася під меню */
 h3.found{box-shadow:none;margin-top:4px}
+nav.top .brief{display:none}.js nav.top:not(.ready) a:not(.home){visibility:hidden} /* довгий перелік не мигає, поки меню збирається */
+/* меню ☰ */
+dialog.menu{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(350px,90vw);max-width:none;padding:0;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--sans);box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+dialog.menu[open]{display:flex;flex-direction:column;animation:menuin .22s ease-out}@keyframes menuin{from{transform:translateX(40px);opacity:0}}
+dialog.menu::backdrop{background:rgba(20,20,18,.45)}
+.menu-top{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 22px;border-bottom:1px solid var(--line);font-size:17px}.menu-top .iconbtn{width:44px;height:44px}
+dialog.menu nav{flex:1;overflow-y:auto;padding:8px 10px 14px;overscroll-behavior:contain}
+dialog.menu nav a{display:block;padding:9px 12px;border-radius:10px;border-left:4px solid transparent;text-decoration:none;color:var(--ink);line-height:1.3}
+dialog.menu nav a:hover{background:var(--soft);border-left-color:var(--c)}dialog.menu nav a[aria-current]{background:var(--soft);border-left-color:var(--c)}
+dialog.menu nav b{display:block;font-size:16.5px;font-weight:600}dialog.menu nav small{display:block;font-size:13.5px;color:var(--muted)}
+dialog.menu h5{margin:16px 12px 4px;font-size:13px;font-weight:600;color:var(--gold)}
+.menu-foot{display:flex;gap:8px;padding:10px 14px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.menubtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:15px var(--sans);cursor:pointer}.menubtn:hover{border-color:var(--muted)}
+.menubtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navtools .iconbtn{width:44px;height:44px}.navtools .iconbtn svg{width:22px;height:22px}
+@media (max-width:760px){nav.top a.wide,nav.top .long{display:none}nav.top .brief{display:inline}}
+.menu-page{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 2px}dialog.menu nav .menu-page a{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px}
+/* вкладки гілки прилипають під верхнім рядком */
+.tabs-wrap{position:sticky;top:57px;z-index:15;background:var(--bg);margin-top:14px}.tabs{padding:8px 0 9px}
+.hastabs [id]{scroll-margin-top:126px}.hastabs .story h3[id]{scroll-margin-top:174px}
+@media (max-width:700px){.tab{padding:8px 15px}.tabs-wrap{top:57px}}
+@media print{dialog.menu{display:none!important}}
