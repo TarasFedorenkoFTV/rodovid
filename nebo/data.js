@@ -497,6 +497,8 @@ const NEPEVNI = {
   ivan_b: ["ivan_fb", "uliana_b"],        // Іван Іванович Бойко — Іван Федорович і Уляна
   ilarion: ["yevh_shp"],                  // Іларіон — мати Євгенія
   ivan_fb: ["yevd_fb"],                   // Іван Федорович — мати Євдокія чи перша дружина Дарія
+  hryh: ["ksen"],                         // Григорій — мати Ксенія: у пізніших списках інші імена
+  ivan_f: ["anna_shk"],                   // Іван Федоренко — мати Анна: хрещення не знайдено
   // бічні гілки
   sekleta_fy: ["ilarion", "khrystia"], nastia_fd: ["yakym_fd"], mykh_i: ["ivan_y"], stepan_i: ["ivan_y"], andrii_d: ["domet"],
 };
