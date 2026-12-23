@@ -149,24 +149,20 @@
     all.forEach(function (a) { a.remove(); });
     KEEP.forEach(function (k, i) { var u = BASE + k[0], cur = here.split("?")[0] === u, a = el("a", { href: u }, i === 1 ? '✦ <span class="long">Зоряне дерево</span><span class="brief">Дерево</span>' : k[1]); if (!i) a.className = "home"; if (i > 2) a.className = "wide"; if (cur) a.setAttribute("aria-current", "page"); bar.appendChild(a); });
     var page = EXTRA.filter(function (p) { return here.split("?")[0] === BASE + p.u && !KEEP.some(function (k) { return k[0] === p.u; }); })[0]; if (page) bar.appendChild(el("a", { href: BASE + page.u, "class": "wide", "aria-current": "page" }, page.t)); }
-  var menu;
-  function openMenu(from) {
-    if (!menu) {
-      menu = el("dialog", { "class": "menu", "aria-label": "Меню сайту" });
-      var link = function (p) { return '<a href="' + BASE + p.u + '" style="--c:' + p.c + '"' + (here.split("?")[0] === BASE + p.u ? ' aria-current="page"' : "") + "><b>" + p.t + "</b>" + (p.s ? "<small>" + p.s + "</small>" : "") + "</a>"; };
-      var pick = function (l) { return EXTRA.filter(function (p) { return l.indexOf(p.u) >= 0; }).map(link).join(""); }, main = ["knyha/", "pamiat/"], help = ["dopomoha/", "dovidka/"];
-      menu.innerHTML = '<div class="menu-top"><b>Меню</b></div><nav aria-label="Усі розділи сайту">' + (pageLinks.length ? "<h5>На цій сторінці</h5><div class=\"menu-page\">" + pageLinks.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + esc(a.textContent.trim()) + "</a>"; }).join("") + "</div><h5>Увесь сайт</h5>" : "") + link({ u: "", t: "Головна", c: "#1f4d3f" }) + link({ u: "nebo/", t: "✦ Зоряне дерево", s: "уся родина на одному небі", c: "#caa24a" }) + pick(main) +
-        "<h5>Гілки роду</h5>" + PAGES.slice(1).map(link).join("") + "<h5>Знайти й роздивитися</h5>" + EXTRA.filter(function (p) { return main.concat(help).indexOf(p.u) < 0; }).map(link).join("") + "<h5>Допомога</h5>" + pick(help) + '</nav><div class="menu-foot"></div>';
-      var bx = btn("x", "Закрити меню"); menu.firstChild.appendChild(bx); bx.addEventListener("click", function () { menu.close(); });
-      var foot = menu.querySelector(".menu-foot"), dark = function () { return root.getAttribute("data-theme") === "dark"; };
-      var bT = el("button", { type: "button", "class": "menubtn" }), paint = function () { bT.innerHTML = ICON[dark() ? "sun" : "moon"] + (dark() ? "Світла тема" : "Темна тема"); }; paint();
-      bT.addEventListener("click", function () { store.set("rodovid-theme", dark() ? "light" : "dark"); applyTheme(); paint(); });
-      var bP = el("button", { type: "button", "class": "menubtn", "aria-label": "Надрукувати сторінку" }, ICON.print + "Друк"); bP.addEventListener("click", function () { menu.close(); printAll(); });
-      foot.appendChild(bT); foot.appendChild(bP); doc.body.appendChild(menu);
-      menu.addEventListener("click", function (e) { if (e.target === menu || e.target.closest("nav a")) menu.close(); });
-      menu.addEventListener("close", function () { from.setAttribute("aria-expanded", "false"); });
-    }
-    menu.showModal(); from.setAttribute("aria-expanded", "true"); var cur = menu.querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest" });
+  // меню ☰ розкривається просто під рядком: великі назви стовпчиками
+  var MENU = [["Гілки роду", [["chekany/", "Чекани й Кадуки"], ["nesteruky/", "Нестеруки й Волошини"], ["fedorenky/", "Федоренки й Бойки"]]],
+    ["Читати й дивитися", [["nebo/", "Зоряне дерево"], ["knyha/", "Книга роду"], ["pamiat/", "Пам'ять"], ["karta/", "Куди вивезли"]]],
+    ["Знайти", [["liudy/", "Усі люди"], ["khronolohiia/", "Хронологія"], ["dokumenty/", "Документи"], ["tablytsia/", "Таблиця предків"]]],
+    ["Допомога", [["dovidka/", "Як читати сайт"], ["dopomoha/", "Чим допомогти"]]]];
+  function setupMenu(nav, bM) {
+    var here0 = here.split("?")[0], known = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { known[x[0]] = 1; }); });
+    var extra = EXTRA.filter(function (p) { return !known[p.u]; }).map(function (p) { return [p.u, p.t]; }); if (extra.length) MENU[2][1] = MENU[2][1].concat(extra); // нова сторінка не загубиться
+    var box = el("div", { "class": "sitemenu", id: "sitemenu", hidden: "" }, '<div class="cols">' + MENU.map(function (g) { return "<div><h5>" + g[0] + "</h5>" + g[1].map(function (x) { return '<a href="' + BASE + x[0] + '"' + (here0 === BASE + x[0] ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</div>"; }).join("") + "</div>");
+    nav.appendChild(box); bM.setAttribute("aria-controls", "sitemenu"); bM.setAttribute("aria-expanded", "false");
+    function set(on) { if (on) box.removeAttribute("hidden"); else box.setAttribute("hidden", ""); bM.setAttribute("aria-expanded", on ? "true" : "false"); bM.innerHTML = ICON[on ? "x" : "menu"]; }
+    bM.addEventListener("click", function () { set(box.hasAttribute("hidden")); });
+    doc.addEventListener("click", function (e) { if (!nav.contains(e.target)) set(false); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hasAttribute("hidden")) { set(false); bM.focus(); } });
   }
   function setupNav() {
     var nav = doc.querySelector("nav.top"); if (!nav) return;
@@ -174,9 +170,11 @@
     var bar = nav.querySelector(".wrap") || nav;
     var tools = el("div", { "class": "navtools" });
     var bS = btn("search", "Пошук людини чи слова"); bS.addEventListener("click", openFind);
-    var bM = btn("menu", "Меню: усі розділи сайту"); bM.setAttribute("aria-haspopup", "dialog"); bM.addEventListener("click", function () { openMenu(bM); });
-    tools.appendChild(bS); tools.appendChild(bM);
-    shortBar(bar); bar.appendChild(tools); nav.classList.add("ready");
+    var bT = btn(root.getAttribute("data-theme") === "dark" ? "sun" : "moon", "Світла або темна тема");
+    bT.addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; store.set("rodovid-theme", t); applyTheme(); bT.innerHTML = ICON[t === "dark" ? "sun" : "moon"]; });
+    var bP = btn("print", "Надрукувати сторінку", "wide"); bP.addEventListener("click", printAll);
+    var bM = btn("menu", "Меню: усі розділи сайту"); [bS, bT, bP, bM].forEach(function (b) { tools.appendChild(b); });
+    shortBar(bar); bar.appendChild(tools); nav.classList.add("ready"); setupMenu(nav, bM);
 
     var links = pageLinks.filter(function (a) { return a.getAttribute("href").length > 1 && doc.getElementById(a.getAttribute("href").slice(1)); });
     if (!links.length || !("IntersectionObserver" in window)) return;
