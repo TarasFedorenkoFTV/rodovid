@@ -11,6 +11,17 @@
     { u: "nesteruky/", t: "Нестеруки й Волошини", s: "Ворона, Прикарпаття", c: "#3f2f63" },
     { u: "fedorenky/", t: "Федоренки й Бойки", s: "Федюківка, Лисянщина", c: "#1d4a5c" }
   ];
+  // чотири роди: ті самі назви й порядок, що в блоках на головній. Звідси їх беруть рядок угорі, меню ☰ і картки внизу сторінок
+  var RODY = [
+    { u: "fedorenky/", n: "Федоренки", t: "Федоренки і Филонюки", s: "Федюківка, Лисянщина", c: "#1d4a5c" },
+    { u: "fedorenky/#boiky", n: "Бойки", t: "Бойки і Куценки", s: "Федюківка, Лисянщина", c: "#7a3350" },
+    { u: "nesteruky/", n: "Нестеруки", t: "Нестеруки й Волошини", s: "Ворона, Прикарпаття", c: "#3f2f63" },
+    { u: "chekany/", n: "Чекани", t: "Чекани й Кадуки", s: "Монастирище, Аврамівка", c: "#1f4d3f" }
+  ];
+  function isHere(u) { // Бойки живуть на сторінці Федоренків, тож розрізняємо їх за якорем
+    var p = u.split("#"), boi = /^#boiky/.test(location.hash); return location.href.split(/[?#]/)[0].replace(/index\.html$/, "") === BASE + p[0] && (p[0] !== "fedorenky/" || !!p[1] === boi); }
+  function markHere() { [].forEach.call(doc.querySelectorAll("a[data-rid]"), function (a) { if (isHere(a.getAttribute("data-rid"))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); if (a.closest(".branches")) a.classList.toggle("here", a.hasAttribute("aria-current")); }); }
+  window.addEventListener("hashchange", markHere);
   var EXTRA = [
     { u: "knyha/", t: "Книга роду", s: "читати підряд, і хто є хто", c: "#5b2f2a" },
     { u: "liudy/", t: "Усі люди", s: "алфавітний покажчик", c: "#5a4a2a" },
@@ -141,27 +152,27 @@
 
   // ── меню: кнопки, підсвічування поточного розділу ──
   // У рядку вгорі лише найголовніше, решта сайту — у меню ☰. У HTML лишається повний перелік: він працює й без скриптів.
-  var KEEP = [["", "Родовід"], ["nebo/", "✦ Зоряне дерево"], ["knyha/", "Книга"], ["chekany/", "Чекани"], ["nesteruky/", "Нестеруки"], ["fedorenky/", "Федоренки"]];
+  var KEEP = [["", "Родовід"], ["nebo/", "✦ Зоряне дерево"], ["knyha/", "Книга"]].concat(RODY.map(function (r) { return [r.u, r.n]; }));
   var pageLinks = [];
   function shortBar(bar) {
     var all = [].slice.call(bar.querySelectorAll("a")), by = {}; all.forEach(function (a) { by[a.href.split("#")[0].replace(/index\.html$/, "")] = by[a.href.split("#")[0].replace(/index\.html$/, "")] || a; });
     pageLinks = all.filter(function (a) { return /^#./.test(a.getAttribute("href") || ""); }); // розділи цієї сторінки: у меню й у вкладках
     all.forEach(function (a) { a.remove(); });
-    KEEP.forEach(function (k, i) { var u = BASE + k[0], cur = here.split("?")[0] === u, a = el("a", { href: u }, i === 1 ? '✦ <span class="long">Зоряне дерево</span><span class="brief">Дерево</span>' : k[1]); if (!i) a.className = "home"; if (i > 2) a.className = "wide"; if (cur) a.setAttribute("aria-current", "page"); bar.appendChild(a); });
-    var page = EXTRA.filter(function (p) { return here.split("?")[0] === BASE + p.u && !KEEP.some(function (k) { return k[0] === p.u; }); })[0]; if (page) bar.appendChild(el("a", { href: BASE + page.u, "class": "wide", "aria-current": "page" }, page.t)); }
+    KEEP.forEach(function (k, i) { var u = BASE + k[0], cur = isHere(k[0]), a = el("a", { href: u }, i === 1 ? '✦ <span class="long">Зоряне дерево</span><span class="brief">Дерево</span>' : k[1]); if (!i) a.className = "home"; if (i > 2) { a.className = "wide"; a.setAttribute("data-rid", k[0]); } if (cur) a.setAttribute("aria-current", "page"); bar.appendChild(a); });
+    var page = EXTRA.filter(function (p) { return here.split("?")[0] === BASE + p.u && !KEEP.some(function (k) { return k[0] === p.u; }); })[0]; if (page) bar.appendChild(el("a", { href: BASE + page.u, "class": "wide thispage", "aria-current": "page" }, page.t)); }
   // меню ☰ розкривається просто під рядком: великі назви стовпчиками
-  var MENU = [["Гілки роду", [["chekany/", "Чекани й Кадуки"], ["nesteruky/", "Нестеруки й Волошини"], ["fedorenky/", "Федоренки й Бойки"]]],
+  var MENU = [["Чотири роди", RODY.map(function (r) { return [r.u, r.t]; })],
     ["Читати й дивитися", [["nebo/", "Зоряне дерево"], ["knyha/", "Книга роду"], ["pamiat/", "Пам'ять"], ["karta/", "Куди вивезли"]]],
     ["Знайти", [["liudy/", "Усі люди"], ["khronolohiia/", "Хронологія"], ["dokumenty/", "Документи"], ["tablytsia/", "Таблиця предків"]]],
     ["Допомога", [["dovidka/", "Як читати сайт"], ["dopomoha/", "Чим допомогти"]]]];
   function setupMenu(nav, bM) {
-    var here0 = here.split("?")[0], known = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { known[x[0]] = 1; }); });
+    var known = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { known[x[0]] = 1; }); });
     var extra = EXTRA.filter(function (p) { return !known[p.u]; }).map(function (p) { return [p.u, p.t]; }); if (extra.length) MENU[2][1] = MENU[2][1].concat(extra); // нова сторінка не загубиться
-    var box = el("div", { "class": "sitemenu", id: "sitemenu", hidden: "" }, '<div class="cols">' + MENU.map(function (g) { return "<div><h5>" + g[0] + "</h5>" + g[1].map(function (x) { return '<a href="' + BASE + x[0] + '"' + (here0 === BASE + x[0] ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("") + "</div>"; }).join("") + "</div>");
+    var box = el("div", { "class": "sitemenu", id: "sitemenu", hidden: "" }, '<div class="cols">' + MENU.map(function (g) { return "<div><h5>" + g[0] + "</h5>" + g[1].map(function (x) { return '<a href="' + BASE + x[0] + '"' + (isHere(x[0]) ? ' aria-current="page"' : "") + (g === MENU[0] ? ' data-rid="' + x[0] + '"' : "") + ">" + x[1] + "</a>"; }).join("") + "</div>"; }).join("") + "</div>");
     nav.appendChild(box); bM.setAttribute("aria-controls", "sitemenu"); bM.setAttribute("aria-expanded", "false");
     function set(on) { if (on) box.removeAttribute("hidden"); else box.setAttribute("hidden", ""); bM.setAttribute("aria-expanded", on ? "true" : "false"); bM.innerHTML = ICON[on ? "x" : "menu"]; }
     bM.addEventListener("click", function () { set(box.hasAttribute("hidden")); });
-    doc.addEventListener("click", function (e) { if (!nav.contains(e.target)) set(false); });
+    doc.addEventListener("click", function (e) { if (!nav.contains(e.target) || e.target.closest(".sitemenu a")) set(false); });
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hasAttribute("hidden")) { set(false); bM.focus(); } });
   }
   function setupNav() {
@@ -174,7 +185,8 @@
     bT.addEventListener("click", function () { var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; store.set("rodovid-theme", t); applyTheme(); bT.innerHTML = ICON[t === "dark" ? "sun" : "moon"]; });
     var bP = btn("print", "Надрукувати сторінку", "wide"); bP.addEventListener("click", printAll);
     var bM = btn("menu", "Меню: усі розділи сайту"); [bS, bT, bP, bM].forEach(function (b) { tools.appendChild(b); });
-    shortBar(bar); bar.appendChild(tools); nav.classList.add("ready"); setupMenu(nav, bM);
+    shortBar(bar); bar.appendChild(tools); var tp = bar.querySelector(".thispage"); if (tp && bar.scrollWidth > bar.clientWidth + 1) tp.remove(); // не вміщається: сторінку й так підсвічено в меню
+    nav.classList.add("ready"); setupMenu(nav, bM);
 
     var links = pageLinks.filter(function (a) { return a.getAttribute("href").length > 1 && doc.getElementById(a.getAttribute("href").slice(1)); });
     if (!links.length || !("IntersectionObserver" in window)) return;
@@ -190,7 +202,7 @@
       secs.forEach(function (s, i) { if (s.hasAttribute("hidden")) return; if (s.getBoundingClientRect().top + window.scrollY <= y) best = i; });
       if (best == null) secs.some(function (s, i) { if (!s.hasAttribute("hidden")) { best = i; return true; } });
       if (best === cur) return; cur = best;
-      links.concat(tocLinks).forEach(function (a, i) { if (i % links.length === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      links.concat(tocLinks).forEach(function (a, i) { if (i % links.length === best) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); if (a.closest(".branches")) a.classList.toggle("here", a.hasAttribute("aria-current")); });
       
     }
     var tick = false;
@@ -203,7 +215,7 @@
     var footer = doc.querySelector("footer"); if (!footer || doc.body.classList.contains("home")) return;
     var box = el("nav", { "class": "branches", "aria-label": "Інші гілки роду" });
     var h = "<h2>Далі по сайту</h2><div>";
-    PAGES.slice(1).forEach(function (p) { var is = here === BASE + p.u; h += '<a href="' + BASE + p.u + '" style="--c:' + p.c + '"' + (is ? ' class="here" aria-current="page"' : "") + ">" + p.t + "<small>" + p.s + "</small></a>"; });
+    RODY.forEach(function (p) { var is = isHere(p.u); h += '<a href="' + BASE + p.u + '" data-rid="' + p.u + '" style="--c:' + p.c + '"' + (is ? ' class="here" aria-current="page"' : "") + ">" + p.t + "<small>" + p.s + "</small></a>"; });
     h += '<a class="sky" href="' + BASE + 'nebo/">✦ Зоряне дерево<small>уся родина на одному небі</small></a>';
     EXTRA.forEach(function (p) { h += '<a href="' + BASE + p.u + '" style="--c:' + p.c + '">' + p.t + "<small>" + p.s + "</small></a>"; });
     h += "</div>";

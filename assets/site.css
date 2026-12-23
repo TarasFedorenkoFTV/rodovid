@@ -443,6 +443,7 @@ nav.top .brief{display:none}.js nav.top:not(.ready) a:not(.home){visibility:hidd
 nav.top .sitemenu a:hover{background:var(--soft)}nav.top .sitemenu a[aria-current]{background:var(--soft);font-weight:600}
 @media print{.sitemenu{display:none!important}}
 .navtools .iconbtn{width:44px;height:44px}.navtools .iconbtn svg{width:22px;height:22px}
+@media (max-width:920px){nav.top .long,.navtools .wide{display:none}nav.top .brief{display:inline}nav.top .wrap>a{padding:7px 8px}}
 @media (max-width:760px){nav.top a.wide,nav.top .long,.navtools .wide{display:none}nav.top .brief{display:inline}}
 /* вкладки гілки прилипають під верхнім рядком */
 .tabs-wrap{position:sticky;top:57px;z-index:15;background:var(--bg);margin-top:14px}.tabs{padding:8px 0 9px}
