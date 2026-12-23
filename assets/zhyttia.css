@@ -1,0 +1,28 @@
+/* Картка предка: шлях життя, знімки, певність. Спільне для книги й зоряного дерева */
+.zh{margin:18px 0 8px;font-family:inherit;font-size:15px;font-weight:700;color:var(--gold);line-height:1.3}
+.zdocs{display:flex;gap:10px;margin:12px 0;overflow-x:auto;scroll-snap-type:x proximity}
+.zdocs figure{margin:0;flex:0 0 100%;scroll-snap-align:start}.zdocs figure:not(:only-child){flex-basis:86%}
+.zdocs img{display:block;width:100%;height:150px;object-fit:cover;object-position:top left;border-radius:10px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05))}
+.zdocs figcaption{font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:5px}
+.unsure{color:var(--zlow,#b0432f);font-weight:700;font-style:normal;display:inline!important;font-size:inherit!important}.znote.zq{border-left:2px dashed var(--zlow,#b0432f);padding-left:10px}
+.zfacts{margin:12px 0;padding:11px 14px;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;background:var(--soft,rgba(255,217,138,.07))}
+.zfacts.dim{border-left-style:dotted;border-left-color:var(--muted)}.zfacts b.t{display:block;font-size:14px;color:var(--gold);margin-bottom:2px}.zfacts.dim b.t{color:var(--muted)}
+.zfacts p{margin:0!important;font-size:15px;line-height:1.5}.zfacts p+p{margin-top:6px!important}
+.zlife{list-style:none;margin:6px 0 8px;padding:0 0 0 18px;position:relative}
+.zlife::before{content:"";position:absolute;left:4px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.zlife li{position:relative;margin:0;padding:5px 0;font-size:15px;line-height:1.42}
+.zlife li::before{content:"";position:absolute;left:-18px;top:12px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--gold)}
+.zlife b{font-weight:700;margin-right:8px}.zlife i{font-style:normal;font-size:13.5px;color:var(--muted)}
+.zlife span{display:block!important;font:inherit!important;color:inherit!important;margin:0!important}.zlife em,.zmarks em{font-style:normal;font-size:13px;color:var(--muted)}
+.zlife .z-s{color:var(--muted);font-size:14px}.zlife .z-s b{font-weight:500}.zlife .z-s::before{width:6px;height:6px;left:-16px;top:13px;background:var(--muted);opacity:.7}
+.zlife .z-d::before,.zlife .z-e::before{background:none;border:2px solid var(--gold)}
+.znote{margin:4px 0 8px!important;font-size:13.5px!important;line-height:1.45!important;color:var(--muted)}
+.zmarks{font-family:var(--sans,inherit);list-style:none;margin:6px 0;padding:0;font-size:14.5px;line-height:1.4}.zmarks li{display:flex;gap:9px;margin:0;padding:4px 0}
+.zmarks li>span{display:inline!important;font:inherit!important;color:inherit!important;margin:0!important}.zmarks li>i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;border:1.5px solid currentColor;color:var(--zok,#2f7a4d)}
+.zmarks .zm-i>i,.zmarks .zm-c>i{color:var(--zmid,#9a6a12)}.zmarks .zm-h>i{color:var(--zlow,#b0432f)}.zmarks .zm-r>i,.zmarks .zm-n>i{color:var(--zfam,#5b6a9a)}
+.zway{margin:6px 0 2px!important;font-size:15px!important;line-height:2!important}.zway a,.zkin a{display:inline-block;padding:3px 0;font-size:inherit!important}.zar{display:inline!important;color:var(--muted);font:inherit!important;margin:0!important;white-space:nowrap}.zar.weak{color:var(--zlow,#b0432f)!important;font-weight:700!important}
+.zkin{margin:3px 0!important;font-size:15px!important;line-height:1.7!important}
+.zd{margin:10px 0 0!important}.zd>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;font-size:15px!important;font-weight:600!important;color:var(--gold);padding:0!important;background:none!important}
+.zd>summary::-webkit-details-marker{display:none}.zd>summary::after{content:"▾";transition:transform .2s}.zd[open]>summary::after{transform:rotate(180deg)}.zd>summary small{font-weight:400;color:var(--muted);font-size:13.5px}
+html[data-theme="dark"]{--zok:#7fcf9c;--zmid:#e0b55c;--zlow:#f0957f;--zfam:#a9b8ec}
+@media print{.zd>summary::after{display:none}.zdocs{flex-wrap:wrap;overflow:visible}}
