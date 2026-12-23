@@ -64,24 +64,36 @@
       return '<li><a href="' + esc(s.u) + (s.u.indexOf("#") < 0 ? "#" : "") + frag(s.f || s.t) + '"><b>' + esc(s.t) + "</b><small>" + esc(br.t || "") + "</small></a></li>"; }).join("");
   }
 
+  // ── непевні зв'язки: список NEPEVNI, поле pq біля людини і лічба спорідненості (nebo/kin.js) ──
+  // unsure(id): чи тримається дорога від Тараса до цієї людини бодай на одному недоведеному зв'язку
+  function loadKin() {
+    doc.head.appendChild(el("style", {}, ".unsure{color:#b0532f;font-weight:700}html[data-theme=dark] .unsure{color:#f0957f}@media print{.pedwhy{display:none}}"));
+    var data = fetch(BASE + "nebo/data.js").then(function (r) { return r.text(); }).then(function (t) { return new Function(t + ";return {PEOPLE:PEOPLE,ROWS:ROWS,STAT:STAT,NEPEVNI:NEPEVNI};")(); });
+    var lib = window.KIN ? Promise.resolve() : new Promise(function (ok, no) { var s = doc.createElement("script"); s.src = BASE + "nebo/kin.js?v=1"; s.onload = ok; s.onerror = no; doc.head.appendChild(s); });
+    return Promise.all([R.loadData(), data, lib]).then(function (r) { var d = r[1]; window.KIN.fill(d.PEOPLE, d.STAT, d.NEPEVNI); var K = window.KIN.make(d.PEOPLE, d.ROWS), memo = {}, weak = {};
+      Object.keys(d.PEOPLE).forEach(function (i) { var w = (d.PEOPLE[i].pq || []).concat(d.NEPEVNI[i] || []); if (w.length) weak[i] = w; });
+      return { PEOPLE: r[0].PEOPLE, FAMS: r[0].FAMS, NEPEVNI: weak, unsure: function (id) { if (memo[id] === undefined) memo[id] = !!K.rel("taras", id).unsure; return memo[id]; } }; });
+  }
+
   // ── усі люди: алфавітний покажчик ──
   function people() {
     var app = doc.getElementById("app");
-    R.loadData().then(function (d) {
+    loadKin().then(function (d) {
       var P = d.PEOPLE, F = d.FAMS, ids = Object.keys(P).sort(function (a, b) { return P[a].n.localeCompare(P[b].n, "uk"); });
       var fam = "", q = "", BADGE = { war: "★ воював", rep: "⛓ репресований", hol: "✝ Голодомор" };
       var inp = el("input", { "class": "filterbox", type: "text", inputmode: "search", placeholder: "Ім'я або прізвище…", "aria-label": "Фільтр за іменем", autocomplete: "off" });
       var list = [{ k: "", t: "Усі роди" }].concat(Object.keys(F).map(function (k) { return { k: k, t: F[k].name, c: F[k].color }; }));
-      var count = el("p", { "class": "count", "aria-live": "polite" }), out = el("div", {});
-      app.appendChild(inp); app.appendChild(chips(list, function (v) { fam = v; draw(); })); app.appendChild(count); app.appendChild(out);
+      var count = el("p", { "class": "count", "aria-live": "polite" }), out = el("div", {}), why = el("p", { "class": "count" }, "Знак <b class=\"unsure\">?</b> біля імені означає, що зв'язок із Тарасом імовірний, але документом ще не доведений.");
+      app.appendChild(inp); app.appendChild(chips(list, function (v) { fam = v; draw(); })); app.appendChild(count); app.appendChild(why); app.appendChild(out);
       inp.addEventListener("input", function () { q = norm(inp.value.trim()); draw(); });
       function draw() {
-        var words = q.split(/\s+/).filter(Boolean), h = "", letter = "", n = 0;
+        var words = q.split(/\s+/).filter(Boolean), h = "", letter = "", n = 0, nq = 0;
         ids.forEach(function (id) { var p = P[id]; if (fam && p.f !== fam) return; var s = norm(p.n + " " + (p.d || "")); if (!words.every(function (w) { return s.indexOf(w) >= 0; })) return;
           var L = p.n.charAt(0).toUpperCase(); if (L !== letter) { h += (letter ? "</div>" : "") + '<div class="abc">' + esc(L) + '</div><div class="people">'; letter = L; }
           var f = F[p.f] || {}, extra = (p.b || []).map(function (b) { return BADGE[b]; }).filter(Boolean).join(" · ");
           var ph = p.ph ? '<img src="' + esc(new URL(p.ph, BASE + "nebo/").href) + '" alt="" loading="lazy">' : '<span class="noph" aria-hidden="true">' + esc(L) + "</span>";
-          h += '<a class="person" style="--c:' + (f.color || "") + '" href="' + BASE + "nebo/#" + id + '">' + ph + "<span><b>" + esc(p.n) + "</b><small>" + esc([p.d, f.name, extra].filter(Boolean).join(" · ")) + "</small></span></a>"; n++; });
+          h += '<a class="person" style="--c:' + (f.color || "") + '" href="' + BASE + "nebo/#" + id + '">' + ph + "<span><b>" + esc(p.n) + (d.unsure(id) ? ' <span class="unsure" title="Зв\'язок імовірний, ще не доведений">?</span>' : "") + "</b><small>" + esc([p.d, f.name, extra].filter(Boolean).join(" · ")) + "</small></span></a>"; n++; if (d.unsure(id)) nq++; });
+        why.hidden = !nq;
         out.innerHTML = h ? h + "</div>" : '<p class="lead">Нікого не знайшлося. Спробуйте коротше.</p>';
         count.textContent = n + " з " + ids.length + " людей. Натисніть на людину, щоб побачити її на Зоряному дереві.";
       }
@@ -147,8 +159,8 @@
   }
   function pedigree() {
     var app = doc.getElementById("app"), NS = "http://www.w3.org/2000/svg";
-    R.loadData().then(function (d) {
-      var P = d.PEOPLE, F = d.FAMS, root = new URLSearchParams(location.search).get("id"); if (!P[root]) root = "taras";
+    loadKin().then(function (d) {
+      var P = d.PEOPLE, F = d.FAMS, NEP = d.NEPEVNI, root = new URLSearchParams(location.search).get("id"); if (!P[root]) root = "taras";
       var maxGen = 99, BW = 204, COL = 226, TOP = 96, LEFT = 16;
       // далекі покоління малюємо меншими картками, щоб усе дерево вмістилося на аркуші
       var ghosts = true, GH = 15; // порожні клітинки «невідомо» — для батьків, яких ще не знайдено (до 7-го покоління)
@@ -159,27 +171,28 @@
       var bGh = el("button", { type: "button", "class": "chip", "aria-pressed": "true" }, "Порожні клітинки"); bGh.addEventListener("click", function () { ghosts = !ghosts; bGh.setAttribute("aria-pressed", ghosts); draw(); });
       depth.appendChild(bGh); depth.appendChild(bPng); depth.appendChild(bPr);
       var note = el("p", { "class": "count" }), box = el("div", { "class": "ped", tabindex: "0", "aria-label": "Родовідна таблиця, гортається вбік" });
-      app.appendChild(depth); app.appendChild(note); app.appendChild(box);
+      var QC = "#b0532f", QT = "Пунктир і знак «?» означають, що зв'язок імовірний, але документом ще не доведений.", why = el("p", { "class": "count pedwhy" }, QT.replace("«?»", '<b class="unsure">«?»</b>'));
+      app.appendChild(depth); app.appendChild(note); app.appendChild(box); app.appendChild(why);
       // на телефоні починаємо з чотирьох поколінь: вони видні одразу, а решта за кнопкою
       if (window.innerWidth < 700) { maxGen = 4; [].forEach.call(depth.children, function (b, i) { if (i < 4) b.setAttribute("aria-pressed", i === 1 ? "true" : "false"); }); }
       var svg, size;
       function S(tag, at, txt) { var e = doc.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
       function draw() {
-        var nodes = [], leaf = 0, deep = 0, nGhost = 0;
-        (function walk(id, num, g, seen) {
-          var p = P[id], n = { id: id, num: num, g: g, kids: [] }; nodes.push(n); deep = Math.max(deep, g);
+        var nodes = [], leaf = 0, deep = 0, nGhost = 0, nQ = 0;
+        (function walk(id, num, g, seen, q) { // q: дорога сюди вже пройшла через недоведений зв'язок, тож непевні й усі вище
+          var p = P[id], n = { id: id, num: num, g: g, kids: [], q: q }; if (q) nQ++; nodes.push(n); deep = Math.max(deep, g);
           var ps = (p.p || []).filter(function (q) { return P[q] && seen.indexOf(q) < 0; });
           if (ps.length === 2 && isFemale(P[ps[0]].n) && !isFemale(P[ps[1]].n)) ps.reverse();       // батько — парне число, мати — непарне
           if (g + 1 < maxGen) { var slots = [null, null];
             ps.forEach(function (q, i) { slots[ps.length === 1 ? (isFemale(P[q].n) ? 1 : 0) : i] = q; });
-            slots.forEach(function (q, i) {
-              if (q) n.kids.push(walk(q, num * 2 + i, g + 1, seen.concat([id])));
+            slots.forEach(function (o, i) {
+              if (o) n.kids.push(walk(o, num * 2 + i, g + 1, seen.concat([id]), q || (NEP[id] || []).indexOf(o) >= 0));
               else if (ghosts && g < 6) { var gh = { ghost: 1, num: num * 2 + i, g: g + 1, kids: [], y: leaf }; leaf += GH + 4; nodes.push(gh); n.kids.push(gh); deep = Math.max(deep, g + 1); nGhost++; }
             }); }
           n.y = n.kids.length ? n.kids.reduce(function (s, k) { return s + k.y + bh(k.g, k.ghost) / 2; }, 0) / n.kids.length - bh(g) / 2 : (leaf += bh(g) + 5) - bh(g) - 5;
           return n;
-        })(root, 1, 0, []);
-        var W = LEFT * 2 + deep * COL + BW, H = TOP + leaf + 50;
+        })(root, 1, 0, [], false);
+        var W = LEFT * 2 + deep * COL + BW, H = TOP + leaf + (nQ ? 76 : 50);
         size = [W, H]; box.innerHTML = "";
         svg = S("svg", { xmlns: NS, viewBox: "0 0 " + W + " " + H, width: W, height: H, "font-family": "'Segoe UI',Roboto,Arial,sans-serif", role: "img", "aria-label": "Родовідна таблиця: предки. " + P[root].n });
         svg.appendChild(S("rect", { width: W, height: H, fill: "#fbfaf5" }));
@@ -191,24 +204,27 @@
         var lines = S("g", { fill: "none", stroke: "#9aa39d", "stroke-width": 1.3 }); svg.appendChild(lines);
         nodes.forEach(function (n) { n.X = LEFT + n.g * COL; n.Y = TOP + n.y; n.H = bh(n.g, n.ghost); });
         nodes.forEach(function (n) { n.kids.forEach(function (k) { var x1 = n.X + BW, y1 = n.Y + n.H / 2, x2 = k.X, y2 = k.Y + k.H / 2, m = x1 + (x2 - x1) / 2;
-          lines.appendChild(S("path", { d: "M" + x1 + " " + y1 + "H" + m + "V" + y2 + "H" + x2 })); }); });
+          var at = { d: "M" + x1 + " " + y1 + "H" + m + "V" + y2 + "H" + x2 }; if (k.q) { at.stroke = QC; at["stroke-dasharray"] = "5 4"; at["stroke-width"] = 1.6; } lines.appendChild(S("path", at)); }); });
         nodes.forEach(function (n) { if (!n.ghost) return; var w = 96;
           svg.appendChild(S("rect", { x: n.X, y: n.Y, width: w, height: GH, rx: 4, fill: "none", stroke: "#b9beb6", "stroke-dasharray": "3 3" }));
           svg.appendChild(S("text", { x: n.X + 8, y: n.Y + 11, "font-size": 9.5, fill: "#7a837d", "font-style": "italic" }, "невідомо"));
           svg.appendChild(S("text", { x: n.X + w - 5, y: n.Y + 11, "font-size": 9, fill: "#9a8a60", "text-anchor": "end" }, n.num)); });
         nodes.forEach(function (n) { if (n.ghost) return; var BH = n.H, z = fs(n.g); var p = P[n.id], col = (F[p.f] || {}).color || "#999", a = S("a", { href: BASE + "nebo/#" + n.id });
-          a.appendChild(S("rect", { x: n.X, y: n.Y, width: BW, height: BH, rx: 6, fill: "#fff", stroke: n.g ? "#cdd2ca" : "#836527", "stroke-width": n.g ? 1 : 2 }));
+          a.appendChild(S("rect", { x: n.X, y: n.Y, width: BW, height: BH, rx: 6, fill: "#fff", stroke: n.q ? QC : n.g ? "#cdd2ca" : "#836527", "stroke-width": n.g ? 1 : 2 })); if (n.q) a.lastChild.setAttribute("stroke-dasharray", "5 4");
           a.appendChild(S("rect", { x: n.X, y: n.Y, width: 6, height: BH, rx: 3, fill: col, stroke: "#8a8f88", "stroke-width": .4 }));
           var nm = S("text", { x: n.X + 13, y: n.Y + z[2], "font-size": z[0], "font-weight": 600, fill: "#1d2925" }, p.n); a.appendChild(nm);
+          if (n.q) { a.appendChild(S("text", { x: n.X + BW - 6, y: n.Y + z[2], "font-size": z[0] + 2, "font-weight": 700, fill: QC, "text-anchor": "end" }, "?")); a.appendChild(S("title", {}, p.n + ": зв'язок імовірний, ще не доведений")); }
           var dd = (p.d || ""); if (dd.length > 40) dd = dd.slice(0, 39) + "…";
           var dt = S("text", { x: n.X + 13, y: n.Y + z[3], "font-size": z[1], fill: "#56635d" }, dd); a.appendChild(dt);
           a.appendChild(S("text", { x: n.X + BW - 6, y: n.Y + z[3], "font-size": z[1], fill: "#836527", "text-anchor": "end", "font-weight": 600 }, n.num));
           svg.appendChild(a); n.t = [nm, dt]; });
-        var fams = {}; nodes.forEach(function (n) { if (!n.ghost) fams[P[n.id].f] = 1; }); var lx = LEFT;
-        Object.keys(F).forEach(function (f) { if (!fams[f]) return; svg.appendChild(S("rect", { x: lx, y: H - 30, width: 12, height: 12, rx: 3, fill: F[f].color, stroke: "#8a8f88", "stroke-width": .4 }));
-          var t = S("text", { x: lx + 18, y: H - 20, "font-size": 12, fill: "#56635d" }, F[f].name); svg.appendChild(t); lx += 30 + F[f].name.length * 7; });
+        var fams = {}; nodes.forEach(function (n) { if (!n.ghost) fams[P[n.id].f] = 1; }); var lx = LEFT, LY = H - (nQ ? 44 : 20);
+        Object.keys(F).forEach(function (f) { if (!fams[f]) return; svg.appendChild(S("rect", { x: lx, y: LY - 10, width: 12, height: 12, rx: 3, fill: F[f].color, stroke: "#8a8f88", "stroke-width": .4 }));
+          var t = S("text", { x: lx + 18, y: LY, "font-size": 12, fill: "#56635d" }, F[f].name); svg.appendChild(t); lx += 30 + F[f].name.length * 7; });
+        if (nQ) { svg.appendChild(S("path", { d: "M" + LEFT + " " + (H - 22) + "h34", stroke: QC, "stroke-width": 1.6, "stroke-dasharray": "5 4", fill: "none" })); svg.appendChild(S("text", { x: LEFT + 42, y: H - 18, "font-size": 12.5, fill: "#22302b" }, QT)); }
+        why.hidden = !nQ;
         box.appendChild(svg);
-        nodes.forEach(function (n) { if (n.ghost) return; [[n.t[0], BW - 20], [n.t[1], BW - 50]].forEach(function (x) { try { if (x[0].getComputedTextLength() > x[1]) { x[0].setAttribute("textLength", x[1]); x[0].setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {} }); });
+        nodes.forEach(function (n) { if (n.ghost) return; [[n.t[0], BW - (n.q ? 34 : 20)], [n.t[1], BW - 50]].forEach(function (x) { try { if (x[0].getComputedTextLength() > x[1]) { x[0].setAttribute("textLength", x[1]); x[0].setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {} }); });
         box.scrollTop = Math.max(0, nodes[0].Y - box.clientHeight / 2); // щоб першою було видно людину №1, а не порожній кут
         // аркуш для друку: альбомний чи книжковий — як краще лягає таблиця
         var pg = doc.getElementById("ped-page") || doc.head.appendChild(el("style", { id: "ped-page", media: "print" }));
