@@ -404,3 +404,12 @@ section[hidden]{display:none}
 .memlist b{display:block;font-weight:normal;font-size:17px;line-height:1.3}
 .memlist small{display:block;font:14px/1.4 var(--sans);color:var(--muted);margin-top:3px}
 @media print{.memlist{grid-template-columns:1fr 1fr}.memlist a{break-inside:avoid}body[data-page="memory"] main section[id]{break-before:auto}.kin{break-after:avoid}}
+/* проста схема рідні в тексті */
+.kinmap{margin:16px 0 4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-family:var(--sans);font-size:15px;text-align:center}
+.kinmap b,.kinmap small{display:block}.kinmap small{color:var(--muted);font-size:13px;line-height:1.35}
+.kinmap span,.km-top{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.km-top{width:fit-content;margin:0 auto}
+.km-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;align-items:start}
+.km-two i{display:block;font-style:normal;font-size:13px;color:var(--muted);margin:0 0 6px}.km-two i::before,.km-two span+span::before{content:"↓";display:block;color:var(--gold);font-size:16px;line-height:1.2}
+.km-two span+span{margin-top:24px;position:relative}.km-two span+span::before{position:absolute;left:0;right:0;top:-23px}.km-key{border-color:var(--gold)!important}
+.kinmap figcaption{margin-top:12px;color:var(--muted);font-size:13.5px}
