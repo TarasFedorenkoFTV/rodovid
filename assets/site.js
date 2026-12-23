@@ -103,7 +103,7 @@
     var start = byHash(location.hash); show(start && start.i >= 0 ? start.i : 0);
     // посилання всередині сторінки: спершу відкрити потрібну вкладку, далі оглядач сам перейде до місця
     doc.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a || a.origin !== location.origin || a.pathname.replace(/index\.html$/, "") !== path) return; var r = byHash(a.hash); if (r && r.i >= 0) show(r.i); }, true);
-    window.addEventListener("hashchange", function () { var r = byHash(location.hash); if (!r || r.i < 0) return; var was = cur; show(r.i); if (was !== r.i) r.t.scrollIntoView(); });
+    window.addEventListener("hashchange", function () { var r = byHash(location.hash); if (!r || r.i < 0) return; var was = cur; show(r.i); if (was !== r.i) r.t.scrollIntoView({ behavior: "instant", block: "start" }); });
     // пошук оглядача (Ctrl+F) знайшов текст у схованій вкладці
     secs.forEach(function (s, k) { s.addEventListener("beforematch", function () { cur = -1; show(of[k]); }); });
     // друк: уся гілка книжкою
