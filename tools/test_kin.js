@@ -31,6 +31,10 @@ const no = Object.keys(P).filter(i => !P[i].st); ok(no.join() === "v_zhenia", "�
 // книга й портрети: кожен прямий предок має свою сторінку, ключі портретів — справжні люди
 const book = path.join(__dirname, "../knyha/index.html"); if (fs.existsSync(book)) { const b = fs.readFileSync(book, "utf8"), up = k.above("taras"); Object.keys(up).filter(i => up[i] >= 2).forEach(i => ok(b.includes('id="p-' + i + '"'), "сторінка в книзі", i, "є")); }
 const pf = path.join(__dirname, "../assets/portrety.js"); if (fs.existsSync(pf)) { const w = {}; vm.runInNewContext(fs.readFileSync(pf, "utf8"), { window: w }); Object.keys(w.RODOVID_PORTRETY).forEach(i => ok(P[i], "портрет", i, "є в PEOPLE")); }
+// посилання від історій до портретів і картки дерева з data-id
+["chekany", "fedorenky", "nesteruky"].forEach(g => { const h = fs.readFileSync(path.join(__dirname, "../" + g + "/index.html"), "utf8"), b = fs.readFileSync(book, "utf8");
+  [...h.matchAll(/data-who="([^"]+)"/g)].forEach(m => m[1].split(",").forEach(x => { const [i, nm] = x.split(":"); ok(P[i] && nm && b.includes('id="p-' + i + '"'), g + " data-who", x, "людина зі сторінкою в книзі"); }));
+  [...h.matchAll(/class="p [^"]*" data-id="([^"]+)"/g)].forEach(m => ok(P[m[1]], g + " data-id", m[1], "є в PEOPLE")); });
 // обернена перевірка: хто мені дід, тому я онук
 Object.keys(P).forEach(i => { const a = k.rel("taras", i), b = k.rel(i, "taras"); ok((a.kind === "blood") === (b.kind === "blood") && (a.kind !== "blood" || (a.a === b.b && a.b === b.a)), "взаємність " + i, "", ""); ok(!/undefined|null/.test(a.text + (a.gloss ? a.gloss.t : "")), "текст " + i, a.text, ""); });
 console.log(bad ? "ПОМИЛОК: " + bad + " із " + n : "Усі перевірки пройдено: " + n + " (пар споріднень: " + T.length + ")"); process.exit(bad ? 1 : 0);

@@ -52,7 +52,7 @@
   doc.addEventListener("DOMContentLoaded", function () {
     var main = doc.querySelector("main") || doc.querySelector("section");
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
-    setupAnchors(); setupTabs(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupLong(); setupMarks();
+    setupAnchors(); setupTabs(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupLong(); setupWho(); setupMarks();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
     // перед друком довантажуємо «ледачі» картинки, щоб вони потрапили на папір
     window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
@@ -90,7 +90,7 @@
   var TABS = {
     "chekany/": [["Родовід", ["tree", "rid"]], ["Історії", ["stories"], "*"], ["Кадуки", ["kaduky"]], ["XX століття", ["xx"]], ["Село й епоха", ["serfdom", "facts"]], ["Документи", ["docs", "help"]]],
     "fedorenky/": [["Родовід", ["tree"]], ["Історії", ["stories", "bohun"], "*"], ["Бойки й Куценки", ["boiky"]], ["Село", ["village", "pobut"]], ["Репресії", ["represii"]], ["Документи", ["docs", "help"]]],
-    "nesteruky/": [["Родовід", ["tree", "rid"]], ["Історії", ["paraska", "fedir", "vasyl"], "*"], ["Село", ["vorona", "viina"]], ["Пошуки й джерела", ["search", "sources"]]]
+    "nesteruky/": [["Родовід", ["tree", "rid"]], ["Історії", ["vasyl", "paraska", "mykola", "fedir"], "*"], ["Село", ["vorona", "viina"]], ["Пошуки й джерела", ["search", "sources"]]]
   };
   function off() { return root.classList.contains("hastabs") ? (window.innerWidth < 700 ? 56 : 62) : 0; } // місце під прилиплими вкладками
   function setupTabs() {
@@ -227,18 +227,36 @@
     var cards = doc.querySelectorAll(".tree .p"); if (!cards.length) return;
     var run = function () {
       loadData().then(function (d) {
-        var byName = {}; Object.keys(d.PEOPLE).forEach(function (id) { var k = norm(d.PEOPLE[id].n).replace(/\s*\(.*?\)|\s*«.*?»/g, "").trim(); byName[k] = byName[k] ? "-" : id; });
+        var byName = {}, bk = bookIds(d.PEOPLE); Object.keys(d.PEOPLE).forEach(function (id) { var k = norm(d.PEOPLE[id].n).replace(/\s*\(.*?\)|\s*«.*?»/g, "").trim(); byName[k] = byName[k] ? "-" : id; });
         [].forEach.call(cards, function (c) {
-          var n = c.querySelector(".n"); if (!n) return; var k = norm(n.textContent).replace(/\s*\(.*?\)|\s*«.*?»/g, "").replace(/,.*$/, "").trim(), id = byName[k];
-          if (!id || id === "-") return;
+          var n = c.querySelector(".n"); if (!n) return; var k = norm(n.textContent).replace(/\s*\(.*?\)|\s*«.*?»/g, "").replace(/,.*$/, "").trim(), id = c.getAttribute("data-id") || byName[k];
+          if (!id || id === "-" || !d.PEOPLE[id]) { c.removeAttribute("data-id"); return; }
           var a = el("a", { "class": "star", href: BASE + "nebo/#" + id, title: "Показати на Зоряному дереві", "aria-label": n.textContent.trim() + " — показати на Зоряному дереві" }, "✦");
           c.classList.add("has-star"); c.appendChild(a); c.setAttribute("data-id", id);
+          if (bk[id]) c.appendChild(el("a", { "class": "bk", href: BASE + "knyha/#p-" + id, "aria-label": n.textContent.trim() + " — портрет у книзі" }, "Портрет у книзі"));
           c.addEventListener("click", function (e) { if (e.target.closest("a") || String(window.getSelection())) return; location.href = a.href; });
         });
         [].forEach.call(doc.querySelectorAll(".tree"), function (t) { treeLines(t, d.PEOPLE); });
       });
     };
     if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 1200);
+  }
+
+  // свою сторінку в книзі має кожен прямий предок, від дідів і далі (перевіряє tools/test_kin.js)
+  function bookIds(P) {
+    var o = {}; (function up(id, g) { ((P[id] || {}).p || []).forEach(function (q) { if (g > 0) o[q] = 1; up(q, g + 1); }); })("taras", 0);
+    return o;
+  }
+
+  // ── під історією про предка: його портрет у книзі й місце на Зоряному дереві (data-who="id:Ім'я,id:Ім'я") ──
+  function setupWho() {
+    [].forEach.call(doc.querySelectorAll(".story[data-who]"), function (s) {
+      var w = s.getAttribute("data-who").split(",").map(function (x) { return x.split(":"); }), box = el("p", { "class": "wholinks" });
+      if (w.length > 1) box.appendChild(doc.createTextNode("Портрети в книзі: "));
+      w.forEach(function (x, i) { if (i) box.appendChild(doc.createTextNode(", ")); var a = el("a", { href: BASE + "knyha/#p-" + x[0] }); a.textContent = w.length > 1 ? x[1] : "Портрет у книзі"; box.appendChild(a); });
+      box.appendChild(doc.createTextNode(" · ")); box.appendChild(el("a", { href: BASE + "nebo/#" + w[0][0] }, "✦ На Зоряному дереві"));
+      s.appendChild(box);
+    });
   }
 
   // лінії між батьками й дітьми в дереві по поколіннях (родинні зв'язки беремо з даних Зоряного дерева)
@@ -272,10 +290,12 @@
     draw(); if ("ResizeObserver" in window) new ResizeObserver(draw).observe(tree); else window.addEventListener("resize", draw);
   }
 
+  function stories(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "історія" : a > 1 && a < 5 && (b < 12 || b > 14) ? "історії" : "історій"; }
+
   // ── якорі біля заголовків: посилання на конкретне місце сторінки ──
   function setupAnchors() {
     var used = {}; [].forEach.call(doc.querySelectorAll("[id]"), function (e) { used[e.id] = 1; });
-    [].forEach.call(doc.querySelectorAll("section h2, .story h3, .fam h3"), function (h) {
+    [].forEach.call(doc.querySelectorAll("section h2, .story h3, .fam h3, h3.part"), function (h) {
       var id = h.id;
       if (!id && h.tagName === "H2") { var sec = h.closest("section[id]"); if (sec && sec.querySelector("h2") === h) id = sec.id; }
       if (!id) { id = h.textContent.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60); if (!id || used[id]) return; used[id] = 1; h.id = id; }
@@ -288,12 +308,15 @@
       var hs = [].filter.call(sec.querySelectorAll(".story h3[id]"), function (h) { return h.closest("section") === sec; }); if (hs.length < 4) return;
       var h2 = sec.querySelector("h2"); if (!h2) return;
       var box = el("nav", { "class": "minitoc", "aria-label": "Історії цього розділу" });
-      hs.forEach(function (h) { var a = el("a", { href: "#" + h.id }), tag = h.parentNode.querySelector(".tag"); a.textContent = h.firstChild ? h.firstChild.textContent.trim() || h.textContent.trim() : h.textContent.trim();
+      var parts = [].slice.call(sec.querySelectorAll("h3.part"));
+      hs.forEach(function (h) {
+        while (parts[0] && parts[0].compareDocumentPosition(h) & 4) { var g = el("b", { "class": "tp" }); g.textContent = parts.shift().firstChild.textContent.trim(); box.appendChild(g); } // назва групи
+        var a = el("a", { href: "#" + h.id }), tag = h.parentNode.querySelector(".tag"); a.textContent = h.firstChild ? h.firstChild.textContent.trim() || h.textContent.trim() : h.textContent.trim();
         if (h.childNodes.length > 2) a.textContent = [].map.call(h.childNodes, function (n) { return n.classList && n.classList.contains("hx") ? "" : n.textContent; }).join("").trim();
         if (tag) { var sm = el("small", {}); sm.textContent = tag.textContent.trim(); a.appendChild(sm); } box.appendChild(a); });
       var after = h2; while (after.nextElementSibling && /lead|marks-legend/.test(after.nextElementSibling.className)) after = after.nextElementSibling;
       if (hs.length > 8) { // довгий перелік: на телефоні згорнутий в один рядок
-        var d = el("details", { "class": "tocbox" }); d.appendChild(el("summary", {}, "Зміст розділу: " + hs.length + " історій")); d.appendChild(box); if (window.innerWidth >= 700) d.setAttribute("open", ""); box = d; }
+        var d = el("details", { "class": "tocbox" }); d.appendChild(el("summary", {}, "Зміст розділу: " + hs.length + " " + stories(hs.length))); d.appendChild(box); if (window.innerWidth >= 700) d.setAttribute("open", ""); box = d; }
       after.parentNode.insertBefore(box, after.nextSibling);
     });
     // Перехід за якорем: сторінка ще довантажує картинки й добудовує зміст, тому заголовок «з'їжджає».
