@@ -14,7 +14,10 @@
   var EXTRA = [
     { u: "liudy/", t: "Усі люди", s: "алфавітний покажчик", c: "#5a4a2a" },
     { u: "khronolohiia/", t: "Хронологія роду", s: "усі дати на одній шкалі", c: "#4a3b55" },
-    { u: "dokumenty/", t: "Документи", s: "усі скани разом", c: "#3d4a52" }
+    { u: "dokumenty/", t: "Документи", s: "усі скани разом", c: "#3d4a52" },
+    { u: "tablytsia/", t: "Родовідна таблиця", s: "предки на одному аркуші, для друку", c: "#5b3b3b" },
+    { u: "dopomoha/", t: "Допоможіть родоводу", s: "що спитати в рідні", c: "#2f5a4a" },
+    { u: "dovidka/", t: "Як читати цей сайт", s: "позначки й джерела", c: "#4d4d45" }
   ];
   var here = location.href.split("#")[0].replace(/index\.html$/, "");
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -45,7 +48,7 @@
   doc.addEventListener("DOMContentLoaded", function () {
     var main = doc.querySelector("main") || doc.querySelector("section");
     if (main) { if (!main.id) main.id = "zmist"; var sk = el("a", { "class": "skip", href: "#" + main.id }, "Перейти до змісту"); doc.body.insertBefore(sk, doc.body.firstChild); }
-    setupAnchors(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold();
+    setupAnchors(); setupNav(); setupBranches(); setupTop(); setupLightbox(); setupStars(); setupFold(); setupMarks();
     var fb = doc.querySelector(".findbtn"); if (fb) fb.addEventListener("click", openFind);
     // перед друком довантажуємо «ледачі» картинки, щоб вони потрапили на папір
     window.addEventListener("beforeprint", function () { [].forEach.call(doc.images, function (i) { i.loading = "eager"; }); });
@@ -176,6 +179,30 @@
     if (want && doc.getElementById(want) && !used[want + "!"]) setTimeout(function () { var t = doc.getElementById(want); if (t) t.scrollIntoView(); }, 60);
   }
 
+  // ── позначки певності: звідки ми це знаємо. Слів у примітці не міняємо, лише ставимо значок перед нею.
+  // Автор може задати позначку сам класом: class="maybe doc" | "maybe likely" | "maybe lore".
+  var MARKS = { doc: ["✔", "Документ", "Підтверджено документом або друкованим джерелом"], likely: ["≈", "Імовірно", "Припущення: прямого запису ще не знайдено"], lore: ["❝", "Переказ", "Зі спогадів і розповідей родини"] };
+  API.MARKS = MARKS;
+  function setupMarks() {
+    var notes = doc.querySelectorAll(".maybe"); if (!notes.length) return;
+    [].forEach.call(notes, function (n) {
+      var t = n.textContent.toLowerCase(), k = [];
+      ["doc", "likely", "lore"].forEach(function (c) { if (n.classList.contains(c)) k.push(c); });
+      if (!k.length) {
+        if (/спогад\S* (родин|рідн|бабус|дідус)|переказ|родина пам.ята|пам.ятає|розповід|легенд/.test(t)) k.push("lore");
+        if (/імовірн|ймовірн|здогад|припущ|не доведен|невідомо|не встановлен|може бути|могла бути|міг бути/.test(t)) k.push("likely");
+        if (!k.length && /(ф\.|спр\.|кн\.|т\.|с\.|арк\.)\s*\d|«|архів|цамо|метри|протокол|звіт|список|перепис|ревіз/.test(t)) k.push("doc");
+      }
+      if (!k.length) return;
+      var box = el("span", { "class": "mks" });
+      k.forEach(function (c) { var m = MARKS[c]; box.appendChild(el("span", { "class": "mk mk-" + c, title: m[2] }, '<i aria-hidden="true">' + m[0] + "</i>" + m[1])); });
+      n.insertBefore(box, n.firstChild); n.classList.add("marked");
+    });
+    var first = doc.querySelector(".maybe.marked"), sec = first && first.closest("section"), h = sec && sec.querySelector("h2");
+    if (h) { var lg = el("p", { "class": "marks-legend" }, "<b>Позначки певності:</b> " + Object.keys(MARKS).map(function (c) { var m = MARKS[c]; return '<span class="mk mk-' + c + '"><i aria-hidden="true">' + m[0] + "</i>" + m[1] + "</span> " + m[2].charAt(0).toLowerCase() + m[2].slice(1); }).join("; ") + ".");
+      var after = h.nextElementSibling && h.nextElementSibling.classList.contains("lead") ? h.nextElementSibling : h; after.parentNode.insertBefore(lg, after.nextSibling); }
+  }
+
   // ── довгі списки родин: показуємо перші, решту розгортаємо кнопкою ──
   function setupFold() {
     [].forEach.call(doc.querySelectorAll("section"), function (sec) {
@@ -294,7 +321,7 @@
         [].forEach.call(d.querySelectorAll("section, main > .wrap, header.hero"), function (sec) {
           var h2 = sec.querySelector("h2"), st = h2 ? h2.textContent.trim() : "";
           [].forEach.call(sec.querySelectorAll("h2,h3,h4,p,li,.p,.doc .t,.fact,.tl > div,figcaption,.card .place"), function (b) {
-            if (b.closest("dialog,nav,script,style,#app")) return;
+            if (b.closest("dialog,nav,script,style,#app,.marks-legend")) return;
             if (b.matches("p,li") && b.closest(".p,.doc .t,.fact")) return;
             var t = (b.matches(".p,.doc .t,.fact") ? [].map.call(b.childNodes, function (n) { return n.textContent; }).join(" ") : b.textContent).replace(/✦/g, "").replace(/\s+/g, " ").trim(); if (t.length < 3) return;
             var own = b.closest("[id]"); var id = own && own !== d.body && own.id !== "zmist" ? own.id : "";

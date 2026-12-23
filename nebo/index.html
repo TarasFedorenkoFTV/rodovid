@@ -99,6 +99,7 @@
   <button class="btn" id="bList" title="Список усіх людей" aria-label="Список усіх людей">☰<span class="t"> Список</span></button>
   <button class="btn" id="bMe" title="Показати лише прямих предків Тараса" aria-label="Лише прямі предки Тараса" aria-pressed="false">✦<span class="t"> Прямі предки</span></button>
   <button class="btn" id="bFact" title="Випадковий факт" aria-label="Випадковий факт">☄<span class="t"> Випадковий факт</span></button>
+  <a class="btn" id="bTab" href="../tablytsia/" title="Родовідна таблиця предків — для друку" aria-label="Родовідна таблиця" style="text-decoration:none">▦<span class="t"> Таблиця</span></a>
   <button class="btn" id="bAll" title="Усе дерево" aria-label="Усе дерево">⤢<span class="t"> Усе дерево</span></button>
 </div>
 <div id="legend" class="ui"></div>
@@ -231,7 +232,8 @@ function panelW() { return panelOpen() && W > 700 ? 400 : 0; } function panelH()
 function fit(list, instant, yaw, pitch) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9, z = 0;
   list.forEach(id => { const p = P[id]; a = Math.min(a, p.X); b = Math.max(b, p.X); c = Math.min(c, p.Y); d = Math.max(d, p.Y); z += p.Z; });
   const aw = W - panelW() - 80, ah = H - panelH() - 170, bw = Math.max(400, b - a), bh = Math.max(400, d - c);
-  const dist = Math.max(bw * F / aw, bh * F / ah) * 1.18 + 400;
+  // на вузькому екрані велике дерево не втискаємо по ширині (вийшла б цятка): показуємо по висоті, далі гортають пальцем
+  const dist = Math.max(bw * F / aw * (W < 700 && list.length > 60 ? .34 : 1), bh * F / ah) * 1.18 + 400;
   const tx = (a + b) / 2, ty = (c + d) / 2, tz = z / list.length;
   const ax = axes(), ox = panelW() / 2 * dist / F, oy = (panelH() / 2 - 25) * dist / F;
   fly({ tx: tx + ax.r[0] * ox + ax.u[0] * oy, ty: ty + ax.u[1] * oy, tz: tz + ax.r[2] * ox + ax.u[2] * oy, d: dist, yaw: yaw ?? cam.yaw, pitch: pitch ?? cam.pitch }, instant ? 0 : 1300); }
