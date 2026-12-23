@@ -61,10 +61,6 @@
       });
     };
     if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2000 }); else setTimeout(run, 600);
-    var MON = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"];
-    var news = doc.getElementById("news"), N = window.RODOVID_NEWS || [];
-    if (news && N.length) news.innerHTML = N.slice(0, 7).map(function (n) { var d = (n.d || "").split("-"); var when = d.length === 3 ? (+d[2]) + " " + MON[+d[1] - 1] : "";
-      return '<li><time datetime="' + esc(n.d || "") + '">' + when + "</time>" + (n.u ? '<a href="' + esc(n.u) + '">' + esc(n.t) + "</a>" : "<span>" + esc(n.t) + "</span>") + "</li>"; }).join("");
     var picks = doc.getElementById("picks"), S = window.RODOVID_STORIES || [];
     if (picks && S.length) picks.innerHTML = S.map(function (s) { var key = s.u.replace(/#.*$/, ""), br = BRANCH[key] || {};
       return '<li><a href="' + esc(s.u) + (s.u.indexOf("#") < 0 ? "#" : "") + frag(s.f || s.t) + '"><b>' + esc(s.t) + "</b><small>" + esc(br.t || "") + "</small></a></li>"; }).join("");
