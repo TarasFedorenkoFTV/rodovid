@@ -472,3 +472,30 @@ const FAMS = {
   boy: { name: "Бойки", color: "#ff9ec7" },
   oth: { name: "Рідня й свояки", color: "#e6ecff" },
 };
+
+// ── стать ("ч"/"ж"). Для кого в імені є по батькові (-ович, -івна), вона зрозуміла сама; тут решта.
+// Новій людині без по батькові допишіть id сюди або поле st: "ч" / st: "ж" у ній самій. Не знаєте — не пишіть: небо скаже «брат або сестра».
+// Навмисно не вказано: v_zhenia (Женя, дитина Варки).
+const STAT = {
+  "ч": `a_shut o_zah olexii_lakh semen_b trofym_kuts nykyfor_kad ivan_lys mykh_lub dmytro_mel yurii_n mykh_vol maksym_l yakym_muz mykh_pe ivan_pe
+    ribro shvydkyi suslov kufryk burlaka ahan andr nes_f myk_n d_volodia d_petro d_tolia n_heorhii s_volodia s_ivan rot visl lyt v_misha dk_sashko yk_tolia
+    s_lonia r_serhii dmytro_go yaroslav_go volod_go roman_go yurii_r valentyn_r volodia_v anatolii_v oleksandr_v sasha_v volodymyr_n hirtsev hl_valentyn hl_boy
+    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym`,
+  "ж": `anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
+    m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
+    h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
+    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana`,
+};
+// ── непевні зв'язки: дитина → ті батьки, спорідненість із якими ще не доведено документом. Тумблер «Лише підтверджені»
+// ховає і їх, і всіх предків за ними. Доведено — приберіть рядок. Те саме можна написати в людині: pq: ["id батька"].
+const NEPEVNI = {
+  yevd: ["yakiv_br", "mariia_br"],        // Євдокія Яківна — Брудзькі
+  sekl: ["ihn_kaz", "anast_kaz"],         // Секлетикія — Казчуки
+  fedir_buz: ["danylo_buz"],              // Федір Бузиновий — Данило
+  oleksii_kh: ["vasyl_kuts", "pelah_kuts"], // Олексій Куценко (Хмура) — Василь і Пелагія
+  yerof_k: ["lev_k", "feod_k"],           // Єрофій — Лев і Феодосія
+  ivan_b: ["ivan_fb", "uliana_b"],        // Іван Іванович Бойко — Іван Федорович і Уляна
+  ilarion: ["yevh_shp"],                  // Іларіон — мати Євгенія
+  // бічні гілки
+  sekleta_fy: ["ilarion", "khrystia"], nastia_fd: ["yakym_fd"], mykh_i: ["ivan_y"], stepan_i: ["ivan_y"], andrii_d: ["domet"],
+};
