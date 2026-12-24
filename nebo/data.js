@@ -434,6 +434,7 @@ const PEOPLE = {
   svitlana_dz: { n: "Світлана", d: "дружина Володі", f: "oth", g: 9 },
   mariia_dz: { n: "Марія", d: "дочка Сашка", f: "oth", g: 10, p: ["sashko_dz", "olha_dz"] },
   alona_dz: { n: "Альона", d: "дочка Володі", f: "oth", g: 10, p: ["volodia_dz", "svitlana_dz"] },
+  alina_dz: { n: "Аліна", d: "дочка Володі", f: "oth", g: 10, p: ["volodia_dz", "svitlana_dz"] },
   vitalik_dz: { n: "Віталік", d: "син Володі", f: "oth", g: 10, p: ["volodia_dz", "svitlana_dz"] },
   oksana_f: { n: "Оксана Федоренко", d: "03.02.1985", f: "fed", g: 9, p: ["valentyna_n", "volodymyr_f"], x: ["Сестра Тараса. Чоловік — Микола Григорович Тренба."] },
   trenba: { n: "Микола Григорович Тренба", d: "02.08.1984", f: "oth", g: 9 },
@@ -479,7 +480,7 @@ const ROWS = [
    ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"], ["halyna_mr", "mykola_hal"], ["valentyna_dz", "valera_dz"]],
   [["illia"], ["zakhar"], ["dasha"], ["leonid"], ["bohdan"], ["yurii_y"], ["valentyn_y", "tetiana"], ["roman"], ["violeta"], ["lesia"], ["pavlyk"], ["anton_l"], ["artem_l"], ["vita"],
    ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"], ["tania_hal"], ["maryna_hal"], ["sashko_dz", "olha_dz"], ["volodia_dz", "svitlana_dz"]],
-  [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"], ["mariia_dz"], ["alona_dz"], ["vitalik_dz"]],
+  [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"], ["mariia_dz"], ["alona_dz"], ["alina_dz"], ["vitalik_dz"]],
 ];
 const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті", "2010–20-ті"];
 const FAMS = {
@@ -505,7 +506,7 @@ const STAT = {
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
-    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal tania_hal maryna_hal olha_dz svitlana_dz mariia_dz alona_dz`,
+    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal tania_hal maryna_hal olha_dz svitlana_dz mariia_dz alona_dz alina_dz`,
 };
 // ── непевні зв'язки: дитина → ті батьки, спорідненість із якими ще не доведено документом. Тумблер «Лише підтверджені»
 // ховає і їх, і всіх предків за ними. Доведено — приберіть рядок. Те саме можна написати в людині: pq: ["id батька"].
