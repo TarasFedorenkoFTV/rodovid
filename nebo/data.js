@@ -356,6 +356,7 @@ const PEOPLE = {
   r_serhii: { n: "Сергій", d: "син Раїси", f: "oth", g: 7, p: ["raisa", "ahan"] },
   r_alla: { n: "Алла", d: "дочка Раїси", f: "oth", g: 7, p: ["raisa", "ahan"] },
   vasyl_if: { n: "Василь Іванович Федоренко", d: "брат діда Віктора", f: "fed", g: 7, p: ["ioan", "mariia_f"], x: ["Рідний брат дідуся Віктора."] },
+  halyna_if: { n: "Галина Іванівна Федоренко", d: "сестра діда Віктора", f: "fed", g: 7, p: ["ioan", "mariia_f"], x: ["Рідна сестра дідуся Віктора й Василя. Відома зі слів родини."] },
   viktor: { n: "Віктор Іванович Федоренко", d: "2.07.1936 (в акті 3 липня) – 15.09.2016", f: "fed", g: 7, k: 1, p: ["ioan", "mariia_f"],
     x: ["Народився у Федюківці (Лисянщина). Дід Тараса по батькові.", "За переказом, батько Іоан повернувся з війни, коли Вікторові було близько десяти. Помер близько 1948 року.", "Працював у колгоспі."] },
   oksana_b: { n: "Оксана Борисівна Бойко", d: "нар. 17.10.1932, Федюківка", f: "boy", g: 7, p: ["borys", "maryna_k"], x: ["Старша сестра бабусі Зінаїди. Народилася на порозі Голодомору й пережила його."] },
@@ -476,7 +477,7 @@ const ROWS = [
    ["m_halia"], ["d_volodia"], ["d_tolia"], ["d_petro"], ["d_tamara"], ["d_nadia"], ["d_nina"], ["nadiia", "nezn"], ["marusia", "burt"], ["lidiia", "rot"], ["valentyna", "visl"],
    ["halia_n", "lyt"], ["halyna_m", "myron", "nina_m"], ["nina", "vasyl"], ["v_nastia"], ["v_ksenia"], ["v_misha"], ["v_zhenia"], ["yk_tolia"], ["yk_halia"], ["yk_liuba"], ["yk_svitlana"],
    ["yk_lida"], ["dk_sashko"], ["dk_katia"], ["roman_go"], ["ahafiia_go"], ["mariia_go2"], ["volod_go"], ["yaroslav_go"], ["yakym_a"], ["uliana_mr"], ["kateryna_mr"], ["khrystyna_m"],
-   ["ivan_mr"], ["petro_mr"], ["stepan_mr"], ["priska_mr"], ["hanna_mr"], ["nastia_fd"], ["mykhailo_tr"], ["valentyna_tr"], ["kateryna_kl"], ["ivan_kl"], ["vasyl_if"], ["viktor", "zinaida"], ["oksana_b"], ["mykola_b"]],
+   ["ivan_mr"], ["petro_mr"], ["stepan_mr"], ["priska_mr"], ["hanna_mr"], ["nastia_fd"], ["mykhailo_tr"], ["valentyna_tr"], ["kateryna_kl"], ["ivan_kl"], ["vasyl_if"], ["halyna_if"], ["viktor", "zinaida"], ["oksana_b"], ["mykola_b"]],
   [["lena_n", "hirtsev"], ["oksana_n", "volodymyr_n"], ["liubov"], ["yurii_r", "inna"], ["liudmyla_r"], ["valentyn_r", "oksana_r"], ["volodia_v", "liudmyla_v"], ["larysa_v", "oleksandr_v"],
    ["liusia", "sasha_v", "ruslana"], ["anatolii_v", "nataliia_v"], ["hl_boy"], ["hl_valentyn"], ["hl_ira"], ["hl_svitlana"], ["hl_zoia"], ["my_serhii"], ["my_vovka"],
    ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"], ["halyna_mr", "mykola_hal"], ["valentyna_dz", "valera_dz"]],
@@ -504,7 +505,7 @@ const STAT = {
   "ч": `trokh_h andrii_t domet_a a_shut o_zah olexii_lakh semen_b trofym_kuts nykyfor_kad ivan_lys mykh_lub dmytro_mel yurii_n mykh_vol maksym_l yakym_muz mykh_pe ivan_pe
     ribro shvydkyi suslov kufryk burlaka ahan andr nes_f myk_n d_volodia d_petro d_tolia n_heorhii s_volodia s_ivan rot visl lyt v_misha dk_sashko yk_tolia
     s_lonia r_serhii dmytro_go yaroslav_go volod_go roman_go yurii_r valentyn_r volodia_v anatolii_v oleksandr_v sasha_v volodymyr_n hirtsev hl_valentyn hl_boy
-    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym andrii_sf ivan_tr mykola_hal valera_dz sashko_dz volodia_dz vitalik_dz vasyl_if`,
+    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym andrii_sf ivan_tr mykola_hal valera_dz sashko_dz volodia_dz vitalik_dz vasyl_if halyna_if`,
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
