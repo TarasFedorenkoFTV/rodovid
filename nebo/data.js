@@ -430,6 +430,8 @@ const PEOPLE = {
     x: ["Той, хто зібрав це дерево.", "По мамі — онук Ніни Чекан і Василя Нестерука, по татові — онук Віктора Федоренка й Зінаїди Бойко.", "Антон Шутий — його предок у дев'ятому коліні: між ними понад 250 років."] },
   vadym: { n: "Вадим Фролов", d: "31.10.1991", f: "oth", g: 9, p: ["oksana_nn", "frolov"] },
   my_svitlana: { n: "Світлана", d: "дочка Сергія", f: "oth", g: 9, p: ["my_serhii"] },
+  olha_kal: { n: "Ольга Каленик", d: "1996", f: "oth", g: 9, x: ["Дружина Тараса."] },
+  dmytro_tf: { n: "Дмитро Тарасович Федоренко", d: "2025", f: "fed", g: 10, p: ["taras", "olha_kal"], x: ["Син Тараса й Ольги."] },
   andrii_sf: { n: "Андрій Федоренко", d: "2014", f: "fed", g: 10, p: ["serhii_f", "olia"], x: ["Племінник Тараса."] },
   ivan_tr: { n: "Іван Тренба", d: "2020", f: "oth", g: 10, p: ["oksana_f", "trenba"], x: ["Племінник Тараса."] },
 };
@@ -463,8 +465,8 @@ const ROWS = [
    ["liusia", "sasha_v", "ruslana"], ["anatolii_v", "nataliia_v"], ["hl_boy"], ["hl_valentyn"], ["hl_ira"], ["hl_svitlana"], ["hl_zoia"], ["my_serhii"], ["my_vovka"],
    ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"]],
   [["illia"], ["zakhar"], ["dasha"], ["leonid"], ["bohdan"], ["yurii_y"], ["valentyn_y", "tetiana"], ["roman"], ["violeta"], ["lesia"], ["pavlyk"], ["anton_l"], ["artem_l"], ["vita"],
-   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras"], ["oksana_f", "trenba"]],
-  [["andrii_sf"], ["ivan_tr"]],
+   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"]],
+  [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"]],
 ];
 const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті", "2010–20-ті"];
 const FAMS = {
@@ -490,7 +492,7 @@ const STAT = {
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
-    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana`,
+    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal`,
 };
 // ── непевні зв'язки: дитина → ті батьки, спорідненість із якими ще не доведено документом. Тумблер «Лише підтверджені»
 // ховає і їх, і всіх предків за ними. Доведено — приберіть рядок. Те саме можна написати в людині: pq: ["id батька"].
