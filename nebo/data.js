@@ -424,6 +424,17 @@ const PEOPLE = {
   illia: { n: "Ілля", d: "", f: "oth", g: 9, p: ["lena_n", "hirtsev"] },
   halyna_mr: { n: "Галина Вікторівна Федоренко (Маринчук)", d: "нар. 12 грудня, рік невідомий", f: "fed", g: 8, p: ["viktor", "zinaida"], x: ["Сестра Володимира, тітка Тараса.", "Маринчуки вже були в роду: Варвара Маринчук, прабабуся дідуся Віктора, народилася 1842 року."] },
   valentyna_dz: { n: "Валентина Вікторівна Федоренко (Дзеціна)", d: "нар. 2 грудня, рік невідомий", f: "fed", g: 8, p: ["viktor", "zinaida"], x: ["Сестра Володимира, тітка Тараса.", "Дзецини вже були в роду: Акилина Дзецина, прабабуся бабусі Зінаїди, народилася 1875 року."] },
+  mykola_hal: { n: "Микола Маринчук", d: "чоловік Галини", f: "oth", g: 8 },
+  valera_dz: { n: "Валера Дзеціна", d: "чоловік Валентини", f: "oth", g: 8 },
+  tania_hal: { n: "Таня", d: "дочка Галини", f: "oth", g: 9, p: ["halyna_mr", "mykola_hal"], x: ["Двоюрідна сестра Тараса."] },
+  maryna_hal: { n: "Марина", d: "дочка Галини", f: "oth", g: 9, p: ["halyna_mr", "mykola_hal"], x: ["Двоюрідна сестра Тараса."] },
+  sashko_dz: { n: "Сашко", d: "син Валентини", f: "oth", g: 9, p: ["valentyna_dz", "valera_dz"], x: ["Двоюрідний брат Тараса. Від першого шлюбу з Ольгою має дочку Марію. Одружений удруге."] },
+  olha_dz: { n: "Ольга", d: "перша дружина Сашка", f: "oth", g: 9 },
+  volodia_dz: { n: "Володя", d: "син Валентини", f: "oth", g: 9, p: ["valentyna_dz", "valera_dz"], x: ["Двоюрідний брат Тараса. Дружина — Світлана, троє дітей."] },
+  svitlana_dz: { n: "Світлана", d: "дружина Володі", f: "oth", g: 9 },
+  mariia_dz: { n: "Марія", d: "дочка Сашка", f: "oth", g: 10, p: ["sashko_dz", "olha_dz"] },
+  alona_dz: { n: "Альона", d: "дочка Володі", f: "oth", g: 10, p: ["volodia_dz", "svitlana_dz"] },
+  vitalik_dz: { n: "Віталік", d: "син Володі", f: "oth", g: 10, p: ["volodia_dz", "svitlana_dz"] },
   oksana_f: { n: "Оксана Федоренко", d: "03.02.1985", f: "fed", g: 9, p: ["valentyna_n", "volodymyr_f"], x: ["Сестра Тараса. Чоловік — Микола Григорович Тренба."] },
   trenba: { n: "Микола Григорович Тренба", d: "02.08.1984", f: "oth", g: 9 },
   serhii_f: { n: "Сергій Федоренко", d: "27.11.1986", f: "fed", g: 9, p: ["valentyna_n", "volodymyr_f"], x: ["Брат Тараса. Дружина — Оля Клипова."] },
@@ -465,10 +476,10 @@ const ROWS = [
    ["ivan_mr"], ["petro_mr"], ["stepan_mr"], ["priska_mr"], ["hanna_mr"], ["nastia_fd"], ["mykhailo_tr"], ["valentyna_tr"], ["kateryna_kl"], ["ivan_kl"], ["viktor", "zinaida"], ["oksana_b"], ["mykola_b"]],
   [["lena_n", "hirtsev"], ["oksana_n", "volodymyr_n"], ["liubov"], ["yurii_r", "inna"], ["liudmyla_r"], ["valentyn_r", "oksana_r"], ["volodia_v", "liudmyla_v"], ["larysa_v", "oleksandr_v"],
    ["liusia", "sasha_v", "ruslana"], ["anatolii_v", "nataliia_v"], ["hl_boy"], ["hl_valentyn"], ["hl_ira"], ["hl_svitlana"], ["hl_zoia"], ["my_serhii"], ["my_vovka"],
-   ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"], ["halyna_mr"], ["valentyna_dz"]],
+   ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"], ["halyna_mr", "mykola_hal"], ["valentyna_dz", "valera_dz"]],
   [["illia"], ["zakhar"], ["dasha"], ["leonid"], ["bohdan"], ["yurii_y"], ["valentyn_y", "tetiana"], ["roman"], ["violeta"], ["lesia"], ["pavlyk"], ["anton_l"], ["artem_l"], ["vita"],
-   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"]],
-  [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"]],
+   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"], ["tania_hal"], ["maryna_hal"], ["sashko_dz", "olha_dz"], ["volodia_dz", "svitlana_dz"]],
+  [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"], ["mariia_dz"], ["alona_dz"], ["vitalik_dz"]],
 ];
 const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті", "2010–20-ті"];
 const FAMS = {
@@ -490,11 +501,11 @@ const STAT = {
   "ч": `trokh_h andrii_t domet_a a_shut o_zah olexii_lakh semen_b trofym_kuts nykyfor_kad ivan_lys mykh_lub dmytro_mel yurii_n mykh_vol maksym_l yakym_muz mykh_pe ivan_pe
     ribro shvydkyi suslov kufryk burlaka ahan andr nes_f myk_n d_volodia d_petro d_tolia n_heorhii s_volodia s_ivan rot visl lyt v_misha dk_sashko yk_tolia
     s_lonia r_serhii dmytro_go yaroslav_go volod_go roman_go yurii_r valentyn_r volodia_v anatolii_v oleksandr_v sasha_v volodymyr_n hirtsev hl_valentyn hl_boy
-    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym andrii_sf ivan_tr`,
+    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym andrii_sf ivan_tr mykola_hal valera_dz sashko_dz volodia_dz vitalik_dz`,
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
-    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal`,
+    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal tania_hal maryna_hal olha_dz svitlana_dz mariia_dz alona_dz`,
 };
 // ── непевні зв'язки: дитина → ті батьки, спорідненість із якими ще не доведено документом. Тумблер «Лише підтверджені»
 // ховає і їх, і всіх предків за ними. Доведено — приберіть рядок. Те саме можна написати в людині: pq: ["id батька"].
