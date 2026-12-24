@@ -430,6 +430,8 @@ const PEOPLE = {
     x: ["Той, хто зібрав це дерево.", "По мамі — онук Ніни Чекан і Василя Нестерука, по татові — онук Віктора Федоренка й Зінаїди Бойко.", "Антон Шутий — його предок у дев'ятому коліні: між ними понад 250 років."] },
   vadym: { n: "Вадим Фролов", d: "31.10.1991", f: "oth", g: 9, p: ["oksana_nn", "frolov"] },
   my_svitlana: { n: "Світлана", d: "дочка Сергія", f: "oth", g: 9, p: ["my_serhii"] },
+  andrii_sf: { n: "Андрій Федоренко", d: "син Сергія", f: "fed", g: 10, p: ["serhii_f", "olia"], x: ["Племінник Тараса."] },
+  ivan_tr: { n: "Іван Тренба", d: "син Оксани", f: "oth", g: 10, p: ["oksana_f", "trenba"], x: ["Племінник Тараса."] },
 };
 
 // Ряди: зліва направо, у кожному ряду — «родини» (подружжя поруч).
@@ -462,8 +464,9 @@ const ROWS = [
    ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"]],
   [["illia"], ["zakhar"], ["dasha"], ["leonid"], ["bohdan"], ["yurii_y"], ["valentyn_y", "tetiana"], ["roman"], ["violeta"], ["lesia"], ["pavlyk"], ["anton_l"], ["artem_l"], ["vita"],
    ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras"], ["oksana_f", "trenba"]],
+  [["andrii_sf"], ["ivan_tr"]],
 ];
-const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті"];
+const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті", "XXI ст."];
 const FAMS = {
   ch: { name: "Чекани (Шуті)", color: "#ffd98a" },
   zah: { name: "Загородні", color: "#8ec9ff" },
@@ -483,7 +486,7 @@ const STAT = {
   "ч": `trokh_h andrii_t domet_a a_shut o_zah olexii_lakh semen_b trofym_kuts nykyfor_kad ivan_lys mykh_lub dmytro_mel yurii_n mykh_vol maksym_l yakym_muz mykh_pe ivan_pe
     ribro shvydkyi suslov kufryk burlaka ahan andr nes_f myk_n d_volodia d_petro d_tolia n_heorhii s_volodia s_ivan rot visl lyt v_misha dk_sashko yk_tolia
     s_lonia r_serhii dmytro_go yaroslav_go volod_go roman_go yurii_r valentyn_r volodia_v anatolii_v oleksandr_v sasha_v volodymyr_n hirtsev hl_valentyn hl_boy
-    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym`,
+    my_serhii my_vovka bohdan leonid valentyn_y roman yurii_y pavlyk oleksandr_a anton_l artem_l petia zakhar illia serhii_f taras vadym andrii_sf ivan_tr`,
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
