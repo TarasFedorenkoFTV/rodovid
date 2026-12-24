@@ -442,7 +442,8 @@ const PEOPLE = {
   olia: { n: "Оля Клипова", d: "31.01.1992", f: "oth", g: 9, x: ["Дружина Сергія. Клипова — дівоче прізвище."] },
   taras: { n: "Тарас Федоренко", d: "05.10.1998", f: "fed", g: 9, k: 1, p: ["valentyna_n", "volodymyr_f"],
     x: ["Той, хто зібрав це дерево.", "По мамі — онук Ніни Чекан і Василя Нестерука, по татові — онук Віктора Федоренка й Зінаїди Бойко.", "Антон Шутий — його предок у дев'ятому коліні: між ними понад 250 років."] },
-  vadym: { n: "Вадим Фролов", d: "31.10.1991", f: "oth", g: 9, p: ["oksana_nn", "frolov"] },
+  vadym: { n: "Вадим Фролов", d: "31.10.1991", f: "oth", g: 9, p: ["oksana_nn", "frolov"], x: ["Дружина — Анна."] },
+  anna_vf: { n: "Анна", d: "дружина Вадима Фролова", f: "oth", g: 9 },
   my_svitlana: { n: "Світлана", d: "дочка Сергія", f: "oth", g: 9, p: ["my_serhii"] },
   olha_kal: { n: "Ольга Каленик", d: "1996", f: "oth", g: 9, x: ["Дружина Тараса."] },
   dmytro_tf: { n: "Дмитро Тарасович Федоренко", d: "2025", f: "fed", g: 10, p: ["taras", "olha_kal"], x: ["Син Тараса й Ольги."] },
@@ -479,7 +480,7 @@ const ROWS = [
    ["liusia", "sasha_v", "ruslana"], ["anatolii_v", "nataliia_v"], ["hl_boy"], ["hl_valentyn"], ["hl_ira"], ["hl_svitlana"], ["hl_zoia"], ["my_serhii"], ["my_vovka"],
    ["oksana_nn", "frolov"], ["valentyna_n", "volodymyr_f"], ["halyna_mr", "mykola_hal"], ["valentyna_dz", "valera_dz"]],
   [["illia"], ["zakhar"], ["dasha"], ["leonid"], ["bohdan"], ["yurii_y"], ["valentyn_y", "tetiana"], ["roman"], ["violeta"], ["lesia"], ["pavlyk"], ["anton_l"], ["artem_l"], ["vita"],
-   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"], ["tania_hal"], ["maryna_hal"], ["sashko_dz", "olha_dz"], ["volodia_dz", "svitlana_dz"]],
+   ["petia"], ["divch"], ["oleksandr_a"], ["my_svitlana"], ["vadym", "anna_vf"], ["serhii_f", "olia"], ["taras", "olha_kal"], ["oksana_f", "trenba"], ["tania_hal"], ["maryna_hal"], ["sashko_dz", "olha_dz"], ["volodia_dz", "svitlana_dz"]],
   [["andrii_sf"], ["dmytro_tf"], ["ivan_tr"], ["mariia_dz"], ["alona_dz"], ["alina_dz"], ["vitalik_dz"]],
 ];
 const GEN_LABELS = ["до 1745", "1760-ті", "1780-ті", "1800–1820-ті", "1850-ті", "1880-ті", "1900–1910-ті", "1930–40-ві", "1960-ті", "1980–90-ті", "2010–20-ті"];
@@ -506,7 +507,7 @@ const STAT = {
   "ж": `yul anna_h ahaf_l tetiana_kad domn_z ksenia_hr yevd_muz yevd_fb paraska_bol mariia_pe olha_pe anna_k hanna_k nastia_k vasylyna d_nina d_nadia d_tamara
     m_halia m_mariia n_lida n_liuba s_marusia s_lida halia_n halyna_m nina_m v_nastia v_ksenia dk_katia yk_halia yk_liuba yk_lida yk_svitlana s_liuba s_halia
     h_larysa r_alla mariia_go2 ahafiia_go liubov liudmyla_r inna oksana_r liudmyla_v nataliia_v larysa_v liusia ruslana oksana_n lena_n valentyna_n oksana_nn
-    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal tania_hal maryna_hal olha_dz svitlana_dz mariia_dz alona_dz alina_dz`,
+    hl_ira hl_zoia hl_svitlana tetiana violeta lesia vita divch dasha oksana_f olia my_svitlana olha_kal tania_hal maryna_hal olha_dz svitlana_dz mariia_dz alona_dz alina_dz anna_vf`,
 };
 // ── непевні зв'язки: дитина → ті батьки, спорідненість із якими ще не доведено документом. Тумблер «Лише підтверджені»
 // ховає і їх, і всіх предків за ними. Доведено — приберіть рядок. Те саме можна написати в людині: pq: ["id батька"].
