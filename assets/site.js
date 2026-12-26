@@ -31,7 +31,7 @@
     { u: "pamiat/", t: "Пам'ять", s: "загиблі, репресовані, жертви голоду", c: "#3a3a40" },
     { u: "karta/", t: "Куди вивезли", s: "карта примусових робіт", c: "#4a4038" },
     { u: "tablytsia/", t: "Родовідна таблиця", s: "предки на одному аркуші, для друку", c: "#5b3b3b" },
-    { u: "dopomoha/", t: "Допоможіть родоводу", s: "що спитати в рідні", c: "#2f5a4a" },
+    { u: "dopomoha/", t: "Відкриті питання", s: "що ще шукаємо і як допомогти", c: "#2f5a4a" },
     { u: "dovidka/", t: "Як читати цей сайт", s: "позначки й джерела", c: "#4d4d45" }
   ];
   var here = location.href.split("#")[0].replace(/index\.html$/, "");
@@ -165,7 +165,7 @@
   var MENU = [["Чотири роди", RODY.map(function (r) { return [r.u, r.t]; })],
     ["Читати й дивитися", [["nebo/", "Зоряне дерево"], ["knyha/", "Книга роду"], ["podii/", "Що ми пережили"], ["pamiat/", "Пам'ять"], ["karta/", "Куди вивезли"]]],
     ["Знайти", [["liudy/", "Усі люди"], ["khronolohiia/", "Хронологія"], ["dokumenty/", "Документи"], ["tablytsia/", "Таблиця предків"]]],
-    ["Допомога", [["dovidka/", "Як читати сайт"], ["dopomoha/", "Чим допомогти"]]]];
+    ["Допомога", [["dovidka/", "Як читати сайт"], ["dopomoha/", "Відкриті питання"]]]];
   function setupMenu(nav, bM) {
     var known = {}; MENU.forEach(function (g) { g[1].forEach(function (x) { known[x[0]] = 1; }); });
     var extra = EXTRA.filter(function (p) { return !known[p.u]; }).map(function (p) { return [p.u, p.t]; }); if (extra.length) MENU[2][1] = MENU[2][1].concat(extra); // нова сторінка не загубиться
