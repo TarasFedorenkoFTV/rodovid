@@ -63,6 +63,7 @@
   .ph{width:120px;height:140px;border-radius:14px;object-fit:cover;border:1px solid var(--line);box-shadow:0 0 30px rgba(255,217,138,.18);display:block;margin:4px 0 14px}
   #panel h2{font-family:Georgia,serif;font-weight:600;font-size:24px;margin:6px 30px 4px 0;line-height:1.2}
   .dates{color:var(--muted);font-size:14px;margin-bottom:10px}
+  .sluh{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:13px;color:var(--muted)}.sluh audio{flex:1;min-width:0;height:34px}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
   .tag{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
   .tag.war{border-color:#ff6b6b;color:#ffb0b0}.tag.rep{border-color:#9aa3b5;color:#d4d9e6}.tag.hol{border-color:#c9b07a;color:#e8d6ad}.tag.dash{border-style:dashed;color:var(--muted)}
@@ -176,6 +177,7 @@
 <script src="kin.js?v=1"></script>
 <script src="../assets/zhyttia.js?v=8"></script>
 <script src="../assets/portrety.js" defer></script>
+<script src="../assets/audio.js?v=1"></script>
 <script>
 (() => {
 const SP = 120, GAP = 110, FGAP = 130, LCOL = 140, LROW = 54; let ROWH = 320;
@@ -511,9 +513,10 @@ function portrait(id, facts) { if (!ZH) return ""; const L = ZHYTTIA.parse((wind
   const sure = get("Певність"), sureT = sure.map(s => s.p.join(" ")).join(" "), rest = L.filter(s => !["Хто це", "Певність", "Цікаве", "Чого не знаємо"].includes(s.h)), v = mine ? ZHYTTIA.view(ZH, P, id, { base: "../", href: q => "#" + q, sure: sureT }) : null, open = !v && K.rel(ST.ya, id).unsure;
   return `<div class="port">${get("Хто це").map(par).join("")}${v ? v.docs : ""}${box("Цікаве")}${v && v.life ? `<h4 class="zh">Шлях життя</h4>${v.life}` : ""}${v ? `<h4 class="zh">Наскільки це певно</h4>${v.marks}${ZHYTTIA.three(sureT) ? "" : sure.map(par).join("")}<h4 class="zh">Дорога до Тараса</h4>${v.way}` : open ? sure.map(row).join("") : ""}${box("Чого не знаємо")}${rest.length || (sure.length && !v && !open) || facts ? `<details><summary>Докладніше</summary>${rest.map(row).join("")}${!v && !open ? sure.map(row).join("") : ""}${facts ? `<h4>Що відомо з документів і спогадів</h4>${facts}` : ""}</details>` : ""}</div>`; }
 const inBook = id => K.above("taras")[id] >= 2; // у книзі є сторінка кожного прямого предка від дідусів і бабусь
+function sluh(id) { const A = window.RODOVID_AUDIO || {}, src = (A.p || []).includes(id) ? `../knyha/audio/p/${id}.mp3` : (A.n || []).includes(id) ? `audio/${id}.mp3` : ""; return src ? `<div class="sluh"><span>Слухати</span><audio controls preload="none" src="${src}"></audio></div>` : ""; }
 function openPanel(id) { const p = P[id]; const facts = p.x.length ? p.x : autoFact(id), factsHtml = facts.length ? `<ul class="facts">${facts.map((f, i) => `<li style="animation-delay:${.08 * i + .15}s">${f}</li>`).join("")}</ul>` : `<div class="nofacts">Відомо лише ім'я. Знаєте більше — розкажіть родині.</div>`, port = portrait(id, p.x.length ? factsHtml : "");
   pc.innerHTML = `${p.ph ? `<img class="ph" src="${p.ph}" alt="">` : ""}
-    <h2>${p.n}${qm(id)}</h2><div class="dates">${p.d || ""}</div>${kinBlock(id)}
+    <h2>${p.n}${qm(id)}</h2><div class="dates">${p.d || ""}</div>${sluh(id)}${kinBlock(id)}
     <div class="tags"><span class="tag" style="border-color:${FAMS[p.f].color};color:${FAMS[p.f].color}">${FAMS[p.f].name}</span>${p.b.map(b => `<span class="tag ${BADGE[b][1]}">${BADGE[b][0]}</span>`).join("")}</div>
     ${port || factsHtml}
     ${inBook(id) ? `<a class="more gold" href="../knyha/#p-${id}">Читати в книзі роду →</a>` : ""}
